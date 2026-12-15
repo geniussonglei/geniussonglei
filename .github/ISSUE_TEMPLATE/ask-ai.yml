@@ -1,0 +1,33 @@
+name: 向 AI 分身提问
+description: 关于预制装配式建筑、SIPs / LGSF、出口报价与 DDP 交付的问题，会自动得到回复
+title: "[Ask] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交后，宋磊的 **AI 分身**会自动回复（通常 1 分钟内）。
+        它不报价、不承诺交期、不代表宋磊本人，正式商务请走邮件。
+
+  - type: textarea
+    id: question
+    attributes:
+      label: 你的问题
+      description: 越具体越好，比如"美国项目用 SIPs 还是 LGSF 更划算，差别在哪"
+      placeholder: 我想了解……
+    validations:
+      required: true
+
+  - type: input
+    id: context
+    attributes:
+      label: 项目背景（可留空）
+      description: 目的地国家、建筑类型、大概面积，有这些能答得更准
+      placeholder: 例：墨西哥，两层宿舍楼，约 800 平米
+
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: 确认
+      options:
+        - label: 我知道回复由 AI 生成，不是宋磊本人，且不构成报价或承诺
+          required: true

@@ -62,11 +62,13 @@ North America (US · Canada) · Mexico · Caribbean (Antigua & Barbuda) · Middl
 - 需要中国端"技术 + 商务"一肩挑的 EPC 与开发商
 - 用 AI 把报价、跟单、翻译流程自动化 —— 正在进行中
 
-### AI Twin `WIP`
+### AI Twin 🤖 `live`
 
-正在做一个"我的 AI 分身"，用来回答常见的技术与报价问题。上线后这里会挂入口。
+我的 AI 分身已经上线：提一个 issue，它会在 1 分钟内回答关于体系选型、材料、装载、认证流程的问题。
 
-> 它会明确标注自己是 AI，不代表我做出任何商务承诺。
+**👉 [向 AI 分身提问](https://github.com/geniussonglei/geniussonglei/issues/new?template=ask-ai.yml)**
+
+> 它会明确标注自己是 AI。不报价、不承诺交期、不透露客户信息，也不代表我做出任何商务承诺。正式询价请走邮件。
 
 ### 联系
 
