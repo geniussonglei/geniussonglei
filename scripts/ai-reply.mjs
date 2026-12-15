@@ -5,9 +5,12 @@ import fs from 'node:fs';
 //   Secret  AI_API_KEY   你的 key
 //   Variable AI_BASE_URL  例：https://api.openai.com/v1
 //   Variable AI_MODEL     例：gpt-4o-mini
+// 说明：GitHub Models 免费额度按 Copilot 计划分档，Azure OpenAI 系列在 Copilot Free 档不可用，
+//       因此这里按顺序尝试多个模型，第一个成功的就用它。
 const API_BASE = (process.env.AI_BASE_URL || 'https://models.github.ai/inference').replace(/\/+$/, '');
 const API_KEY = process.env.AI_API_KEY || process.env.GITHUB_TOKEN;
-const MODEL = process.env.AI_MODEL || 'openai/gpt-4o-mini';
+const MODEL = process.env.AI_MODEL || 'openai/gpt-4.1-mini';
+const FALLBACK_MODELS = ['deepseek/DeepSeek-R1-0528', 'xai/grok-3-mini'];
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
 const CONTACT = 'lei.song@quacent.com';
@@ -61,7 +64,7 @@ async function postComment(body) {
   console.log('评论已发布');
 }
 
-try {
+async function askModel(model) {
   const res = await fetch(`${API_BASE}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -70,7 +73,7 @@ try {
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: question },
@@ -82,22 +85,40 @@ try {
   });
 
   if (!res.ok) {
-    const detail = (await res.text()).slice(0, 500);
-    throw new Error(`模型接口返回 ${res.status}: ${detail}`);
+    const detail = (await res.text()).slice(0, 300);
+    throw new Error(`${model} → HTTP ${res.status}: ${detail}`);
   }
 
   const data = await res.json();
-  let answer = data?.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error(`返回内容为空: ${JSON.stringify(data).slice(0, 300)}`);
+  const answer = data?.choices?.[0]?.message?.content?.trim();
+  if (!answer) throw new Error(`${model} → 返回内容为空: ${JSON.stringify(data).slice(0, 200)}`);
+  console.log(`模型 ${model} 应答成功，长度 ${answer.length}`);
+  return answer;
+}
 
-  if (answer.length > 2200) answer = answer.slice(0, 2200) + '…';
+try {
+  const models = [MODEL, ...FALLBACK_MODELS.filter((m) => m !== MODEL)];
+  let answer = '';
+  let lastErr = null;
+  for (const m of models) {
+    try {
+      answer = await askModel(m);
+      if (answer) break;
+    } catch (e) {
+      lastErr = e;
+      console.log(`模型 ${m} 失败：${e.message}`);
+    }
+  }
+  if (!answer) throw lastErr || new Error('所有模型均无返回');
 
-  await postComment(answer + footer);
+  let body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
+  await postComment(body + footer);
 } catch (err) {
   console.error('生成失败：', err.message);
+  const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 200);
   try {
     await postComment(
-      `AI 分身这会儿没应答上来（生成失败）。\n\n可以直接邮件联系宋磊：${CONTACT}`,
+      `AI 分身这会儿没应答上来（生成失败）。\n\n技术原因：\`${reason}\`\n\n可以直接邮件联系宋磊：${CONTACT}`,
     );
   } catch (e) {
     console.error('兜底评论也失败了：', e.message);
