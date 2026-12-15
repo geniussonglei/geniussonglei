@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,50:203A43,100:2C5364&height=210&section=header&text=Song%20Lei&fontSize=44&fontColor=ffffff&fontAlignY=38&desc=Prefab%20Modular%20Construction%20%C2%B7%20Global%20Export&descAlignY=60&descSize=15&animation=fadeIn" width="100%" alt="header" />
+<img src="https://raw.githubusercontent.com/geniussonglei/geniussonglei/main/assets/banner-ai.jpg" width="100%" alt="banner" />
+
+### Song Lei · 宋磊
+
+**Prefab Modular Construction · Global Export**
 
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=660&lines=SIPs+%7C+LGSF+%7C+Shell+Kit+%7C+Panel+Systems;15+years+in+prefabricated+modular+buildings;Quotation+%E2%86%92+Certification+%E2%86%92+Container+Logistics;DDP+to+North+America%2C+Middle+East+%26+the+Caribbean" alt="typing" /></a>
 
