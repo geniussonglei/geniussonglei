@@ -66,9 +66,7 @@ North America (US · Canada) · Mexico · Caribbean (Antigua & Barbuda) · Middl
 
 ### 联系
 
-<!-- TODO: 换成你的真实邮箱后删掉这行注释 -->
-
-- 📧 `your-email@example.com`
+- 📧 [lei.song@quacent.com](mailto:lei.song@quacent.com)
 - 💬 也可以直接在 Issues 里找我
 
 <div align="center"><img src="https://komarev.com/ghpvc/?username=geniussonglei&color=0e6b6b&style=flat-square&label=profile+views" /></div>
