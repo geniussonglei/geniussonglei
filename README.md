@@ -4,21 +4,25 @@
 
 ### Song Lei · 宋磊
 
-**SIPs & LGSF Structural Kits · Manufacturer · Global Export**
+**Quacent · SIPs & LGSF Structural Kits · Prefab Housing & Green Energy**
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;ICC-ES+Certified+%7C+Member+of+US+SIPA;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
+*All-inclusive prefab solutions. Building made simple, anywhere.*
+
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=760&lines=Canadian-invested%2C+North-American-standard+plant+in+Dalian;20+years+of+SIPs+%26+LGSF+structural+kits;ICC-ES+Certified+%7C+Member+of+US+SIPA;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;Turnkey+House+Packages+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings" alt="typing" /></a>
 
 <br />
 
 <img src="https://img.shields.io/badge/ICC--ES-Certified%20SIPs-0E6B6B?style=for-the-badge" alt="icc-es" />
 <img src="https://img.shields.io/badge/Member-US%20SIPA-2C5364?style=for-the-badge" alt="sipa" />
-<img src="https://img.shields.io/badge/Since%202007-Manufacturer-0F2027?style=for-the-badge" alt="since" />
+<img src="https://img.shields.io/badge/Since%202007-Dalian%2C%20China-0F2027?style=for-the-badge" alt="since" />
 
 </div>
 
 ## 深耕 20 年的 SIPs / LGSF 预制结构套件生产商
 
-我们是一家工厂，不是贸易商。自 2007 年起只做一件事：**把房子拆成能在工厂生产、能装进集装箱、能在现场拼起来的结构套件**。
+我们是一家工厂，不是贸易商。公司 2007 年由加拿大投资设立，厂区在大连保税区，按**北美标准**做质量与工艺管控。自成立起只做一件事：**把房子拆成能在工厂生产、能装进集装箱、能在现场拼起来的结构套件**。
+
+两条业务线：**预制房屋**（SIPs / LGSF / 结构木 / 模块）与**绿色能源**（BIPV 光伏一体瓦，屋面即发电面）。
 
 - **主营业务** —— 房屋结构套件：SIPs 墙板/楼板/屋面板、CSIPs 水泥纤维板面板材、LGSF 冷弯薄壁型钢墙骨与桁架、结构木（SPF / LVL / Glulam）梁与底盘。工厂切割编号，现场只做装配。
 - **交付形式** —— Shell Kit / Open Panel / Close Panel 三种口径，按客户的施工能力和当地人工成本选。
@@ -28,7 +32,7 @@
 
 我是宋磊，2010 年入行，到现在 16 年，负责这条线在海外的技术与商务对接。
 
-客户最后悔的三件事，恰好都是我能提前拦住的：
+客户最后后悔的三件事，恰好都是我能提前拦住的：
 
 - **装柜量算错了** —— 按平方数推柜量，到了订舱才发现多出一个柜
 - **认证资料缺一片** —— 图纸很漂亮，结构材料没有 APA / ASTM 那几张纸
@@ -37,6 +41,12 @@
 我干的活就是把这些算清楚、写进报价、跟到项目落地。**数字只给有出处的，没依据的就说“按项目算”**。
 
 ---
+
+### 三种人找我，路线不一样
+
+- **自己建房（End User）** —— 你只需要一整套能拼起来的房子；我们把图纸变成套件，你当地找人装。
+- **总包与施工方（Builder & Contractors）** —— 你要的是可预测：板号清楚、安装图到位、到货齐套不补料。
+- **开发商、设计方、合作方（Partner）** —— 长期供货、联合投标、本地组装厂，一条线往下谈。
 
 ### 我能给你什么
 
@@ -59,7 +69,7 @@
 - **LGSF / 轻钢桁架** — 冷弯薄壁型钢墙骨、屋架与楼板桁架
 - **结构木** — SPF、LVL、花旗松胶合木（Glulam）：梁、底盘、大跨构件
 - **整体卫浴模块（Bathroom Pod）** — 工厂做成盒子、现场整吊，绕开最费工的湿作业
-- **BIPV 光伏一体瓦** — 彩石金属瓦与光伏一体，屋面即发电面（新品类，我负责海外对接）
+- **BIPV 光伏一体瓦** — 彩石金属瓦与光伏一体，屋面即发电面（绿色能源线，我负责海外对接）
 - **交付口径** — Shell Kit / Open Panel / Close Panel，口径不同报价结构完全不同
 
 ### 认证与资质
@@ -91,11 +101,16 @@
 
 > 堆放垫块间距 ≤ 2.4m、离地 ≥ 200mm、堆高 ≤ 1.5m；吊装不得以上层 OSB 作持力点。屋面坡度最小 1:80，防积水建议 1:40。
 
-### 出口过的地方
+### 出口过的地方 — Delivered around the world
 
 Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway · Denmark · Italy · Russia · Japan · Australia · UAE · Algeria · Angola · Maldives · Caribbean (Antigua & Barbuda) · China
 
 公司 2007 年成立，产品已出口 50 多个国家和地区；上面只是举几个代表，具体项目名与客户信息不外披露。
+
+### 来现场看
+
+- **广交会二期（建材）固定展位** —— B 区 13.1 馆 K07-08，室外 12.0 C13-14；当届具体日期以官网公布为准。
+- **大连工厂** —— 保税区，欢迎客户看完展后来厂里看生产线、看堆场、看包装。
 
 ---
 
@@ -119,11 +134,15 @@ Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway 
 - 想把房子整体交给我们配套、只留土建和收口的开发商与总包
 - 只有一张建筑图、需要我们做到加工图与安装图的客户
 - 需要中国端“技术 + 商务”一肩挑的 EPC
+- 本地组装厂与区域代理（中东、欧洲、拉美、东南亚优先）
 - 用 AI 把报价、跟单、翻译流程自动化 —— 正在进行中
 
 ### 联系
 
-- 📧 [lei.song@quacent.com](mailto:lei.song@quacent.com)
+- 📧 [lei.song@quacent.com](mailto:lei.song@quacent.com) —— 项目询价找这个
+- ☎ +86-411-87187755
+- 🏭 大连保税区泉南街 10 号 / No.10 Quannan St, Free Trade Zone, Dalian, China
+- 🌐 [www.quacent.com](https://www.quacent.com) ｜ 公司邮箱 [info@quacent.com](mailto:info@quacent.com) ｜ [support@quacent.com](mailto:support@quacent.com)
 - 💬 也可以直接在 Issues 里找我
 
 <div align="center"><img src="https://komarev.com/ghpvc/?username=geniussonglei&color=0e6b6b&style=flat-square&label=profile+views" /></div>
