@@ -38,4 +38,8 @@ jobs:
           AI_API_KEY_2: ${{ secrets.AI_API_KEY_2 }}
           AI_BASE_URL_2: ${{ vars.AI_BASE_URL_2 }}
           AI_MODEL_2: ${{ vars.AI_MODEL_2 }}
+          # ima 知识库；配了就每题先检索内部资料再作答
+          IMA_CLIENT_ID: ${{ secrets.IMA_CLIENT_ID }}
+          IMA_API_KEY: ${{ secrets.IMA_API_KEY }}
+          IMA_KB_ID: ${{ vars.IMA_KB_ID }}
         run: node scripts/ai-reply.mjs
