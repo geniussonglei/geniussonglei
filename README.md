@@ -8,7 +8,7 @@
 
 *All-inclusive prefab solutions. Building made simple, anywhere.*
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=760&lines=Canadian-invested%2C+North-American-standard+plant+in+Dalian;20+years+of+SIPs+%26+LGSF+structural+kits;ICC-ES+ESR-5041+%7C+Member+of+US+SIPA;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;Turnkey+House+Packages+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings" alt="typing" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=760&lines=Canadian-invested%2C+North-American-standard+plant+in+Dalian;20+years+of+SIPs+%26+LGSF+structural+kits;Up+to+60%25+faster+than+stick-built;ICC-ES+ESR-5041+%7C+Member+of+US+SIPA;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;Turnkey+House+Packages+%7C+BIPV+Roof" alt="typing" /></a>
 
 <br />
 
@@ -92,6 +92,8 @@
 | 12-1/4″ / 311mm | R-44.4 | R-54.7 |
 
 > 说人话：这是**板本身的 R 值**，报整墙值要扣热桥与接缝。公开实测数据（Oak Ridge）对比：6″ SIP 墙整墙 R-25，6″ 木龙骨墙 R-19；4″ SIP 墙 R-15，4″ 木龙骨墙 R-14。冷凝与气密不到位，R 值再高也白算。
+
+**工期与人工**：SIPs 体系在厂内完成切割与编号，现场只做拼装，**施工时间最多可缩短 60%**（公司对外口径；实际按项目条件算，不给具体天数）、同时少用木龙骨、少出建筑垃圾。
 
 **材料下限**：OSB ≥ 11mm（Exposure 1、APA）；EPS ≥ 0.95 pcf（ASTM C578）；胶 ASTM D2559；结构钢板 GB/T 2518-2008。
 
