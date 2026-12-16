@@ -10,11 +10,17 @@ import fs from 'node:fs';
 //   Secret  AI_API_KEY_2
 //   Variable AI_BASE_URL_2 例：https://api.deepseek.com
 //   Variable AI_MODEL_2    例：deepseek-chat
+// ima 知识库（可选，配了就每题先检索内部资料再作答）：
+//   Secret  IMA_CLIENT_ID / IMA_API_KEY（https://ima.qq.com/agent-interface 获取）
+//   Variable IMA_KB_ID  可选，默认宋昊陽（lei）的知识库
 const CONTACT = 'lei.song@quacent.com';
 const ATTEMPTS = 3;
 const BACKOFF_MS = [3000, 8000];
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
+const IMA_CID = process.env.IMA_CLIENT_ID;
+const IMA_KEY = process.env.IMA_API_KEY;
+const IMA_KB = process.env.IMA_KB_ID || 'ima_kb_GF7pCYzB';
 
 const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
 
@@ -64,7 +70,7 @@ try {
   process.exit(1);
 }
 
-const systemPrompt = `${persona}
+let systemPrompt = `${persona}
 
 ---
 # 本次运行规则（优先级最高）
@@ -77,6 +83,69 @@ const systemPrompt = `${persona}
 - 不要输出 Markdown 标题（#），不要写"作为一个 AI"。不要输出思考过程。`;
 
 const question = `【标题】${issue.title}\n\n【正文】\n${(issue.body || '').slice(0, 4000) || '（无正文）'}`;
+
+// ---------- ima 知识库检索（只取文件名，不取正文） ----------
+const IMA_STOP = new Set([
+  'the', 'and', 'for', 'with', 'how', 'what', 'please', 'about', 'your', 'our',
+  'this', 'that', 'can', 'does', 'need', 'test', 'debug',
+]);
+
+function imaKeywords(text) {
+  const raw = String(text || '')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .split(/[^0-9A-Za-z\u4e00-\u9fa5]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 2 && !IMA_STOP.has(s.toLowerCase()));
+  const out = [];
+  for (const w of raw) {
+    if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
+async function imaSearchOne(query) {
+  const res = await fetch('https://ima.qq.com/openapi/wiki/v1/search_knowledge', {
+    method: 'POST',
+    headers: {
+      'ima-openapi-clientid': IMA_CID,
+      'ima-openapi-apikey': IMA_KEY,
+      'ima-openapi-ctx': 'ai-twin',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ knowledge_base_id: IMA_KB, query, cursor: '' }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (data?.code !== 0) throw new Error(`code ${data?.code} ${data?.msg || ''}`);
+  return data?.data?.info_list || [];
+}
+
+async function fetchImaTitles() {
+  if (!IMA_CID || !IMA_KEY) {
+    console.log('未配置 ima（IMA_CLIENT_ID / IMA_API_KEY），跳过资料检索');
+    return [];
+  }
+  const kws = imaKeywords(`${issue.title} ${issue.body || ''}`);
+  if (!kws.length) return [];
+  const seen = new Map();
+  for (const kw of kws) {
+    try {
+      for (const it of await imaSearchOne(kw)) {
+        const title = String(it.title || '').trim();
+        if (!title || it.media_type === 99) continue; // 99 = 文件夹
+        if (!seen.has(it.media_id)) seen.set(it.media_id, title);
+      }
+    } catch (e) {
+      console.log(`ima 检索「${kw}」失败：${e.message}`);
+    }
+    if (seen.size >= 8) break;
+  }
+  const titles = [...seen.values()].slice(0, 8);
+  console.log(`ima 检索关键词：${kws.join(' / ')}；命中 ${titles.length} 条`);
+  return titles;
+}
 
 const footer = `\n\n---\n<sub>🤖 我是宋磊的 AI 分身，不是本人。以上内容不构成报价、交期或任何商务承诺。正式询价请联系 ${CONTACT}。</sub>`;
 
@@ -137,6 +206,19 @@ async function askModel(provider, model) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
+  // 先查 ima 知识库，把命中资料的主题带进上下文，再让模型作答
+  let imaTitles = [];
+  try {
+    imaTitles = await fetchImaTitles();
+  } catch (e) {
+    console.log(`ima 检索异常，按无资料作答：${e.message}`);
+  }
+  if (imaTitles.length) {
+    systemPrompt += `\n\n---\n# 内部资料命中（宋磊 ima 知识库的文件名，只给了标题）\n${imaTitles
+      .map((t) => `- ${t}`)
+      .join('\n')}\n- 这些只是文件标题，不等于你知道文件内容。只用来判断这一题该往哪个方向讲，具体参数仍以参数底稿为准。\n- 回答里绝对不要写出这些文件名、客户名、项目名，也不要推测文件里的价格或合同条款。`;
+  }
+
   let answer = '';
   const failures = [];
   for (const provider of PROVIDERS) {
@@ -164,7 +246,8 @@ try {
   if (!answer) throw new Error(failures.join(' | ') || '所有模型均无返回');
 
   const body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
-  await postComment(body + footer);
+  const refLine = imaTitles.length ? '\n\n<sub>参考资料：宋磊的 ima 知识库内部资料（按标题检索）。</sub>' : '';
+  await postComment(body + refLine + footer);
 } catch (err) {
   console.error('生成失败：', err.message);
   const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 1200);
