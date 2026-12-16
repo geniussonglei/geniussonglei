@@ -29,8 +29,13 @@ jobs:
       - name: 生成并发布回复
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # 可选：换成自己的模型服务，见 scripts/ai-reply.mjs 顶部注释
+          # 主接口（当前：火山方舟）
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
           AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_FALLBACK_MODELS: ${{ vars.AI_FALLBACK_MODELS }}
+          # 备用接口（当前：DeepSeek）；主接口连不上时自动切到它
+          AI_API_KEY_2: ${{ secrets.AI_API_KEY_2 }}
+          AI_BASE_URL_2: ${{ vars.AI_BASE_URL_2 }}
+          AI_MODEL_2: ${{ vars.AI_MODEL_2 }}
         run: node scripts/ai-reply.mjs
