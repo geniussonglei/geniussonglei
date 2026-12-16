@@ -6,19 +6,19 @@
 
 **Prefab Modular Construction · Global Export**
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=660&lines=SIPs+%7C+CSIPs%2BCSST+%7C+LGSF+%7C+Shell+Kit;Glulam+%7C+LVL+%7C+Bathroom+Pod+%7C+BIPV+Roof;15+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=660&lines=SIPs+%7C+CSIPs%2BCSST+%7C+LGSF+%7C+Shell+Kit;Glulam+%7C+LVL+%7C+Bathroom+Pod+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
 
 <br />
 
 <img src="https://img.shields.io/badge/Dalian%2C%20China-0F2027?style=flat-square&logo=googlemaps&logoColor=white" alt="location" />
-<img src="https://img.shields.io/badge/15%20years-Prefab%20Export-2C5364?style=flat-square" alt="experience" />
+<img src="https://img.shields.io/badge/16%20years-Prefab%20Export-2C5364?style=flat-square" alt="experience" />
 <img src="https://img.shields.io/badge/Sales%20Manager-Quacent-0E6B6B?style=flat-square" alt="role" />
 
 </div>
 
 ## 把图纸变成集装箱 · I turn drawings into containers
 
-做了 15 年预制装配式建筑的出口。客户最后悔的三件事，恰好都是我能提前拦住的：
+2010 年入行，到现在 16 年，做的都是预制装配式建筑的出口。客户最后悔的三件事，恰好都是我能提前拦住的：
 
 - **装柜量算错了** —— 按平方数推柜量，到了订舱才发现多出一个柜
 - **认证资料缺一片** —— 图纸很漂亮，结构材料没有 APA / ASTM 那几张纸
@@ -59,7 +59,7 @@
 
 Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway · Denmark · Italy · Russia · Japan · Australia · UAE · Algeria · Angola · Maldives · Caribbean (Antigua & Barbuda) · China
 
-（按公司资料口径，产品出口 20 多个国家和地区；具体项目名与客户信息不外披露）
+公司 2007 年成立，产品已出口 50 多个国家和地区；上面只是举几个代表，具体项目名与客户信息不外披露。
 
 ---
 
