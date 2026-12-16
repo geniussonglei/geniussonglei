@@ -61,6 +61,30 @@ if (!issue) {
   console.log('没有 issue 载荷，退出');
   process.exit(0);
 }
+const comment = event.comment || null;
+
+// ---------- 评论准入：只回“新提的问题”，不接闲聊、不接自己人 ----------
+const ANSWER_MARKERS = ['🤖 我是宋磊的 AI 分身', '资料检索自宋磊的 ima 知识库'];
+const TRIVIAL = /^(ok|okay|thanks|thankyou|thx|great|nice|good|收到|明白了|明白|好的|好|谢谢|感谢|多谢|辛苦|已阅)[\s!！。.,，~👍🙏❤🤝]*$/i;
+
+function looksLikeQuestion(body) {
+  const text = String(body || '')
+    .replace(/^>.*$/gm, ' ')
+    .replace(/@[\w-]+/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return false;
+  if (ANSWER_MARKERS.some((m) => text.includes(m))) return false; // 已有回答/资料补充，不接
+  if (TRIVIAL.test(text.replace(/\s/g, ''))) return false; // 纯客套
+  if (text.length < 12 && !/[?？]/.test(text)) return false; // 太短且不是提问
+  return true;
+}
+
+if (comment && !looksLikeQuestion(comment.body)) {
+  console.log('这条评论不像新提问，跳过');
+  process.exit(0);
+}
 
 let persona = '';
 try {
@@ -82,7 +106,15 @@ let systemPrompt = `${persona}
 - 绝不编造数字、客户名、项目名、案例。不确定就说不知道。
 - 不要输出 Markdown 标题（#），不要写"作为一个 AI"。不要输出思考过程。`;
 
-const question = `【标题】${issue.title}\n\n【正文】\n${(issue.body || '').slice(0, 4000) || '（无正文）'}`;
+if (comment) {
+  systemPrompt += '\n- 这次是 issue 下的追问：只回答这条评论提的新问题，不要重复跟帖里已有的结论，也不要再自我介绍。';
+}
+
+const question = comment
+  ? `【原 issue 标题】${issue.title}\n\n【原 issue 正文】\n${(issue.body || '').slice(0, 1200) || '（无正文）'}\n\n【最新评论（要回答的是这条）】\n${(comment.body || '').slice(0, 2000)}`
+  : `【标题】${issue.title}\n\n【正文】\n${(issue.body || '').slice(0, 4000) || '（无正文）'}`;
+
+const imaText = comment ? `${issue.title} ${issue.body || ''} ${comment.body || ''}` : `${issue.title} ${issue.body || ''}`;
 
 // ---------- ima 知识库检索（只取文件名，不取正文） ----------
 const IMA_STOP = new Set([
@@ -122,12 +154,12 @@ async function imaSearchOne(query) {
   return data?.data?.info_list || [];
 }
 
-async function fetchImaTitles() {
+async function fetchImaTitles(text) {
   if (!IMA_CID || !IMA_KEY) {
     console.log('未配置 ima（IMA_CLIENT_ID / IMA_API_KEY），跳过资料检索');
     return [];
   }
-  const kws = imaKeywords(`${issue.title} ${issue.body || ''}`);
+  const kws = imaKeywords(text);
   if (!kws.length) return [];
   const seen = new Map();
   for (const kw of kws) {
@@ -209,7 +241,7 @@ try {
   // 先查 ima 知识库，把命中资料的主题带进上下文，再让模型作答
   let imaTitles = [];
   try {
-    imaTitles = await fetchImaTitles();
+    imaTitles = await fetchImaTitles(imaText);
   } catch (e) {
     console.log(`ima 检索异常，按无资料作答：${e.message}`);
   }
