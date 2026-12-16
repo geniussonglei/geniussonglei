@@ -1,23 +1,53 @@
 import fs from 'node:fs';
 
-// 默认走 GitHub Models（用 Actions 自带的 GITHUB_TOKEN，不用另外配 API Key）
-// 想换成别家（OpenAI 兼容接口），在仓库 Settings → Secrets and variables → Actions 里加：
-//   Secret  AI_API_KEY   你的 key
-//   Variable AI_BASE_URL  例：https://api.openai.com/v1
-//   Variable AI_MODEL     例：gpt-4o-mini
-//   Variable AI_FALLBACK_MODELS  可选，备用模型，逗号分隔（默认不用）
-const API_BASE = (process.env.AI_BASE_URL || 'https://models.github.ai/inference').replace(/\/+$/, '');
-const API_KEY = process.env.AI_API_KEY || process.env.GITHUB_TOKEN;
-const MODEL = process.env.AI_MODEL || 'openai/gpt-4.1-mini';
-const FALLBACK_MODELS = (process.env.AI_FALLBACK_MODELS || '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
-const GH_TOKEN = process.env.GITHUB_TOKEN;
-const REPO = process.env.GITHUB_REPOSITORY;
+// 模型接口配置（全部通过仓库 Settings → Secrets and variables → Actions 注入）
+// 主接口：
+//   Secret  AI_API_KEY
+//   Variable AI_BASE_URL   例：https://ark.cn-beijing.volces.com/api/v3
+//   Variable AI_MODEL      例：doubao-seed-2-1-lite-260915
+//   Variable AI_FALLBACK_MODELS  可选，主接口上的备用模型，逗号分隔
+// 备用接口（可选，主接口连不上时自动切到它）：
+//   Secret  AI_API_KEY_2
+//   Variable AI_BASE_URL_2 例：https://api.deepseek.com
+//   Variable AI_MODEL_2    例：deepseek-chat
 const CONTACT = 'lei.song@quacent.com';
 const ATTEMPTS = 3;
 const BACKOFF_MS = [3000, 8000];
+const GH_TOKEN = process.env.GITHUB_TOKEN;
+const REPO = process.env.GITHUB_REPOSITORY;
+
+const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
+
+function buildProviders() {
+  const list = [];
+  const primaryBase = trimSlash(process.env.AI_BASE_URL || 'https://models.github.ai/inference');
+  const primaryKey = process.env.AI_API_KEY || GH_TOKEN;
+  const primaryModel = process.env.AI_MODEL || 'openai/gpt-4.1-mini';
+  const fallbackModels = (process.env.AI_FALLBACK_MODELS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  list.push({
+    name: 'primary',
+    base: primaryBase,
+    key: primaryKey,
+    models: [primaryModel, ...fallbackModels.filter((m) => m !== primaryModel)],
+  });
+
+  if (process.env.AI_BASE_URL_2 && process.env.AI_API_KEY_2) {
+    list.push({
+      name: 'secondary',
+      base: trimSlash(process.env.AI_BASE_URL_2),
+      key: process.env.AI_API_KEY_2,
+      models: [process.env.AI_MODEL_2 || 'deepseek-chat'],
+    });
+  } else {
+    console.log('未配置备用接口（AI_BASE_URL_2 / AI_API_KEY_2），只走主接口');
+  }
+  return list;
+}
+
+const PROVIDERS = buildProviders();
 
 const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const issue = event.issue;
@@ -69,11 +99,11 @@ async function postComment(body) {
   console.log('评论已发布');
 }
 
-async function askModel(model) {
-  const res = await fetch(`${API_BASE}/chat/completions`, {
+async function askModel(provider, model) {
+  const res = await fetch(`${provider.base}/chat/completions`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${API_KEY}`,
+      Authorization: `Bearer ${provider.key}`,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
@@ -85,46 +115,49 @@ async function askModel(model) {
       ],
       temperature: 0.4,
       max_tokens: 700,
+      stream: false,
     }),
     signal: AbortSignal.timeout(90000),
   });
 
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
-    const err = new Error(`${model} → HTTP ${res.status}: ${detail}`);
+    const err = new Error(`${provider.name}/${model} → HTTP ${res.status}: ${detail}`);
     err.retryable = res.status === 429 || res.status >= 500;
     throw err;
   }
 
   const data = await res.json();
   const answer = data?.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error(`${model} → 返回内容为空: ${JSON.stringify(data).slice(0, 200)}`);
-  console.log(`模型 ${model} 应答成功，长度 ${answer.length}`);
+  if (!answer) throw new Error(`${provider.name}/${model} → 返回内容为空: ${JSON.stringify(data).slice(0, 200)}`);
+  console.log(`模型 ${provider.name}/${model} 应答成功，长度 ${answer.length}`);
   return answer;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
-  const models = [MODEL, ...FALLBACK_MODELS.filter((m) => m !== MODEL)];
   let answer = '';
   const failures = [];
-  for (const m of models) {
-    for (let i = 1; i <= ATTEMPTS; i += 1) {
-      try {
-        answer = await askModel(m);
-        break;
-      } catch (e) {
-        // 网络层错误（fetch failed / 超时）没有 status，也当作可重试
-        const retryable = e.retryable !== false && (e.retryable || !/HTTP \d{3}/.test(e.message || ''));
-        const last = i === ATTEMPTS || !retryable;
-        console.log(`模型 ${m} 第 ${i} 次失败：${e.message}${last ? '' : '，稍后重试'}`);
-        if (last) {
-          failures.push(`${m}: ${e.message}`);
+  for (const provider of PROVIDERS) {
+    for (const model of provider.models) {
+      for (let i = 1; i <= ATTEMPTS; i += 1) {
+        try {
+          answer = await askModel(provider, model);
           break;
+        } catch (e) {
+          // 网络层错误（fetch failed / 超时）没有 status，也当作可重试
+          const retryable = e.retryable !== false && (e.retryable || !/HTTP \d{3}/.test(e.message || ''));
+          const last = i === ATTEMPTS || !retryable;
+          console.log(`模型 ${model} 第 ${i} 次失败：${e.message}${last ? '' : '，稍后重试'}`);
+          if (last) {
+            failures.push(`${e.message}`);
+            break;
+          }
+          await sleep(BACKOFF_MS[i - 1] || 8000);
         }
-        await sleep(BACKOFF_MS[i - 1] || 8000);
       }
+      if (answer) break;
     }
     if (answer) break;
   }
@@ -135,6 +168,7 @@ try {
 } catch (err) {
   console.error('生成失败：', err.message);
   const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 1200);
+  const endpoints = PROVIDERS.map((p) => `${p.name}:${p.base}`).join(' ');
   // 对外只显示一句人话，技术细节藏在 HTML 注释里（页面上不渲染，排查时看原始内容即可）
   try {
     await postComment(
@@ -143,7 +177,7 @@ try {
         '',
         `急的话直接邮件联系宋磊：${CONTACT}。`,
         '',
-        `<!-- 调试信息（不对外显示）｜接口：${API_BASE} ｜模型：${MODEL} ｜原因：${reason} -->`,
+        `<!-- 调试信息（不对外显示）｜接口：${endpoints} ｜原因：${reason} -->`,
       ].join('\n'),
     );
   } catch (e) {
