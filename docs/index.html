@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>向 Quacent 技术提问 · Ask Quacent</title>
+<meta name="description" content="SIPs & LGSF 结构套件技术咨询，无需注册，直接提交。">
+<style>
+  :root{--dark:#0f2027;--teal:#0e6b6b;--gray:#6e767c;--line:#e4e9ec;--bg:#f6f8f9}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--dark);
+       font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px 40px}
+  header{background:var(--dark);color:#fff;padding:26px 18px 22px;margin:0 -18px 22px}
+  header .in{max-width:604px;margin:0 auto}
+  .brand{font-size:12px;letter-spacing:.14em;color:#9fb4bb;text-transform:uppercase}
+  h1{font-size:23px;line-height:1.35;margin:8px 0 6px;font-weight:700}
+  .sub{font-size:14px;color:#c3d4d9;margin:0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin-bottom:16px}
+  .tip{background:#eef6f6;border:1px solid #cfe4e4;border-radius:12px;padding:14px 16px;
+       font-size:14px;color:#0b5555;margin-bottom:18px;line-height:1.6}
+  label{display:block;font-size:14px;font-weight:600;margin:16px 0 7px}
+  label:first-of-type{margin-top:0}
+  .req{color:#c0392b}
+  input,select,textarea{width:100%;padding:12px 13px;font-size:16px;font-family:inherit;
+       color:var(--dark);background:#fbfcfc;border:1px solid #d7dee2;border-radius:10px;outline:none}
+  input:focus,select,textarea:focus{border-color:var(--teal);background:#fff}
+  textarea{min-height:118px;resize:vertical}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#7d8b91 50%),
+          linear-gradient(135deg,#7d8b91 50%,transparent 50%);
+          background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;
+          background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .row{display:flex;gap:12px}.row>div{flex:1}
+  button{width:100%;margin-top:22px;padding:15px;font-size:17px;font-weight:700;color:#fff;
+         background:var(--teal);border:0;border-radius:11px;font-family:inherit}
+  button:active{background:#0a5656}
+  .alt{text-align:center;font-size:14px;color:var(--gray);margin-top:14px}
+  .alt a{color:var(--teal)}
+  footer{font-size:12.5px;color:var(--gray);line-height:1.7;text-align:center;margin-top:22px}
+  .en{display:none}
+  html[lang="en"] .cn{display:none}html[lang="en"] .en{display:block}
+  .langbtn{position:absolute;right:0;top:-2px;font-size:12px;color:#9fb4bb;border:1px solid #3a4f56;
+           border-radius:20px;padding:3px 11px;background:transparent;width:auto;margin:0;font-weight:400}
+</style>
+</head>
+<body>
+<header>
+  <div class="in" style="position:relative">
+    <button class="langbtn" onclick="var h=document.documentElement;h.lang=h.lang==='en'?'zh-CN':'en';this.textContent=h.lang==='en'?'中文':'EN'">EN</button>
+    <div class="brand">Quacent · Dalian · Since 2007</div>
+    <h1 class="cn">向我们的技术团队提问</h1>
+    <h1 class="en">Ask our technical team</h1>
+    <p class="sub cn">SIPs / LGSF 结构套件 · 无需注册，填完直接到我们邮箱</p>
+    <p class="sub en">SIPs / LGSF structural kits · No account needed</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="tip cn">
+    这个页面不用登录、不用注册。提交后我们会查完技术资料再回复你。<br>
+    涉及<strong>报价、交期、合同</strong>的，请直接发邮件到 lei.song@quacent.com。
+  </div>
+  <div class="tip en">
+    No login, no sign-up. Your question goes straight to our team and is answered after
+    checking our technical library. For <strong>quotations or lead times</strong>, please
+    email lei.song@quacent.com directly.
+  </div>
+
+  <form class="card" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
+    <input type="hidden" name="_subject" value="[网站提问] Quacent 技术咨询">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_next" value="https://geniussonglei.github.io/geniussonglei/thanks.html">
+    <input type="text" name="_honey" style="display:none">
+
+    <label class="cn">称呼与公司 <span class="req">*</span></label>
+    <label class="en">Name &amp; company <span class="req">*</span></label>
+    <input name="称呼与公司" required placeholder="例：王工 / XX 建设">
+
+    <label class="cn">邮箱或微信 <span class="req">*</span></label>
+    <label class="en">Email or WeChat <span class="req">*</span></label>
+    <input name="联系方式" required placeholder="name@company.com">
+
+    <label class="cn">想咨询什么</label>
+    <label class="en">Topic</label>
+    <select name="咨询类别">
+      <option>体系选型：SIPs 还是 LGSF</option>
+      <option>板厚与 R 值 / 保温</option>
+      <option>装柜量 / 包装 / 运费</option>
+      <option>认证与报审资料（ICC-ES / SIPA）</option>
+      <option>设计与出图（拆图 / 加工图 / 安装图）</option>
+      <option>材料与荷载（OSB / EPS / 雪载 / 风载）</option>
+      <option>交付口径（Shell Kit / Open / Close Panel）</option>
+      <option>其他</option>
+    </select>
+
+    <label class="cn">具体问题 <span class="req">*</span></label>
+    <label class="en">Your question <span class="req">*</span></label>
+    <textarea name="问题" required placeholder="例：加拿大项目，屋面雪载 4.0 kPa，两层，想用 SIPs，选多厚的板？"></textarea>
+
+    <div class="row">
+      <div>
+        <label class="cn">项目所在地</label>
+        <label class="en">Project country</label>
+        <input name="项目所在地" placeholder="Canada">
+      </div>
+      <div>
+        <label class="cn">建筑面积（如已知）</label>
+        <label class="en">Floor area</label>
+        <input name="面积" placeholder="200 m²">
+      </div>
+    </div>
+
+    <button type="submit" class="cn">提交问题</button>
+    <button type="submit" class="en">Send question</button>
+
+    <p class="alt cn">急事？直接写信给 <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
+    <p class="alt en">In a hurry? Email <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
+  </form>
+
+  <footer>
+    <span class="cn">本页提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
+    <span class="en">Submissions are for technical discussion only and do not constitute a quotation, lead time or any commercial commitment.</span>
+    <br>Quacent · No.10 Quannan St, Free Trade Zone, Dalian, China · +86-411-87187755
+  </footer>
+</div>
+</body>
+</html>
