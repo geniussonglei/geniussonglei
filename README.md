@@ -6,13 +6,13 @@
 
 **SIPs & LGSF Structural Kits · Manufacturer · Global Export**
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;ICC-ES+Certified+%7C+Member+of+US+SIPA;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
 
 <br />
 
-<img src="https://img.shields.io/badge/Since%202007-SIPs%20%26%20LGSF%20Manufacturer-0E6B6B?style=flat-square" alt="since" />
-<img src="https://img.shields.io/badge/Dalian%2C%20China-0F2027?style=flat-square&logo=googlemaps&logoColor=white" alt="location" />
-<img src="https://img.shields.io/badge/16%20years-Prefab%20Export-2C5364?style=flat-square" alt="experience" />
+<img src="https://img.shields.io/badge/ICC--ES-Certified%20SIPs-0E6B6B?style=for-the-badge" alt="icc-es" />
+<img src="https://img.shields.io/badge/Member-US%20SIPA-2C5364?style=for-the-badge" alt="sipa" />
+<img src="https://img.shields.io/badge/Since%202007-Manufacturer-0F2027?style=for-the-badge" alt="since" />
 
 </div>
 
@@ -24,6 +24,7 @@
 - **交付形式** —— Shell Kit / Open Panel / Close Panel 三种口径，按客户的施工能力和当地人工成本选。
 - **一站式配套** —— 结构之外，按客户要求把房子配齐：门窗、屋面（含 BIPV 光伏一体瓦）、保温与防水、整体卫浴模块、内装板材、五金、包装出运与单证。**图纸给到我们，出的是一套能直接开工的房子，不是一叠板材。**
 - **设计与出图** —— 不只是按图加工：SIPs 与 LGSF 的结构设计、方案优化、拆图、3D 效果、排版图、加工图、安装图，都在我们手里做完。
+- **资质** —— SIPs 产品持 **ICC-ES 认证**，是美国 **SIPA（Structural Insulated Panel Association）会员**，也是住建部《建筑用结构保温板》规范参编单位。
 
 我是宋磊，2010 年入行，到现在 16 年，负责这条线在海外的技术与商务对接。
 
@@ -44,6 +45,7 @@
 | 方案与设计 | 读图、拆 BOQ、体系选型，出结构设计与优化方案 |
 | 出图 | 拆图、排版图、加工图、安装图、3D 效果，一套图跟着一套货走 |
 | 技术配合 | 板型与结构木选型、U/R 值换算、ASTM 与结构计算资料配套 |
+| 认证资料 | ICC-ES 报审资料、结构计算书配合，直接对接审图需求 |
 | 配套定制 | 按需加门窗、屋面、卫浴模块、内装，给出整套清单与接口边界 |
 | 报价 | 分项报价、Shell Kit 口径拆解、海运费与关税构成说清 |
 | 交付 | 打包装柜方案、40HQ 装载率、单证与 DDP 清关协调到到岸 |
@@ -59,6 +61,17 @@
 - **整体卫浴模块（Bathroom Pod）** — 工厂做成盒子、现场整吊，绕开最费工的湿作业
 - **BIPV 光伏一体瓦** — 彩石金属瓦与光伏一体，屋面即发电面（新品类，我负责海外对接）
 - **交付口径** — Shell Kit / Open Panel / Close Panel，口径不同报价结构完全不同
+
+### 认证与资质
+
+审图的人只认报告，不认形容词。这几张是我们能拿出来的：
+
+- **ICC-ES 认证** —— SIPs 产品持美国 ICC Evaluation Service 的评估报告（ESR），美加报审时这是最直接的一张纸。具体编号按项目提供。
+- **SIPA 会员** —— 美国结构保温板协会（Structural Insulated Panel Association）会员单位，行业技术口径与北美同步。
+- **规范参编** —— 住建部《建筑用结构保温板》规范参编单位，国内口径也是参与者之一。
+- **材料证书** —— OSB 走 APA（Exposure 1）、EPS 按 ASTM C578、结构胶按 ASTM D2559、钢板按 GB/T 2518-2008；每个项目按需附厂检与第三方报告。
+
+> 证书只对应已评估的板型与构造。换个板厚、换个节点、换个开洞方式，就得重新核对适用范围——不是有证书就什么都能做。
 
 ### 不只供货：设计、拆图、出图
 
