@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 直接邮件联系宋磊 / Email Song Lei directly
+    url: https://github.com/geniussonglei
+    about: 报价、交期、付款、合同等商务事项不在 issue 里谈，请邮件 lei.song@quacent.com。Pricing, lead time and contracts: please email lei.song@quacent.com.
