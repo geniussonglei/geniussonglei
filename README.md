@@ -6,7 +6,7 @@
 
 **SIPs & LGSF Structural Kits · Manufacturer · Global Export**
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;Glulam+%7C+LVL+%7C+Bathroom+Pod+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;Design+%7C+Optimization+%7C+3D+%7C+Shop+%26+Installation+Drawings;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
 
 <br />
 
@@ -23,6 +23,7 @@
 - **主营业务** —— 房屋结构套件：SIPs 墙板/楼板/屋面板、CSIPs 水泥纤维板面板材、LGSF 冷弯薄壁型钢墙骨与桁架、结构木（SPF / LVL / Glulam）梁与底盘。工厂切割编号，现场只做装配。
 - **交付形式** —— Shell Kit / Open Panel / Close Panel 三种口径，按客户的施工能力和当地人工成本选。
 - **一站式配套** —— 结构之外，按客户要求把房子配齐：门窗、屋面（含 BIPV 光伏一体瓦）、保温与防水、整体卫浴模块、内装板材、五金、包装出运与单证。**图纸给到我们，出的是一套能直接开工的房子，不是一叠板材。**
+- **设计与出图** —— 不只是按图加工：SIPs 与 LGSF 的结构设计、方案优化、拆图、3D 效果、排版图、加工图、安装图，都在我们手里做完。
 
 我是宋磊，2010 年入行，到现在 16 年，负责这条线在海外的技术与商务对接。
 
@@ -40,7 +41,8 @@
 
 | 环节 | 我做什么 |
 | :-- | :-- |
-| 询价 RFQ | 读图、拆 BOQ、判断哪种体系在成本和认证上最优 |
+| 方案与设计 | 读图、拆 BOQ、体系选型，出结构设计与优化方案 |
+| 出图 | 拆图、排版图、加工图、安装图、3D 效果，一套图跟着一套货走 |
 | 技术配合 | 板型与结构木选型、U/R 值换算、ASTM 与结构计算资料配套 |
 | 配套定制 | 按需加门窗、屋面、卫浴模块、内装，给出整套清单与接口边界 |
 | 报价 | 分项报价、Shell Kit 口径拆解、海运费与关税构成说清 |
@@ -57,6 +59,18 @@
 - **整体卫浴模块（Bathroom Pod）** — 工厂做成盒子、现场整吊，绕开最费工的湿作业
 - **BIPV 光伏一体瓦** — 彩石金属瓦与光伏一体，屋面即发电面（新品类，我负责海外对接）
 - **交付口径** — Shell Kit / Open Panel / Close Panel，口径不同报价结构完全不同
+
+### 不只供货：设计、拆图、出图
+
+客户常常只有一张建筑图，甚至只有一段需求。我们能把它推到可生产的程度：
+
+- **结构设计与优化** — SIPs / LGSF 体系选型、荷载组合与构件断面，板布置与跨距复核；在满足规范的前提下压板型种类、减异形料、降柜量
+- **拆图 + 排版图** — 把建筑图拆成板号、开洞、切割清单，排版图直接对着 1220×2440 等原板下料，损耗看得见
+- **3D 效果** — 提案阶段就能给客户看外观与空间，不用等样板
+- **加工图** — 工厂线用的图：板号、企口、开洞、预埋、包装单元
+- **安装图** — 现场装配顺序、节点做法、吊点与临时支撑，让当地工人看不懂字也能拼
+
+> 设计按项目所在国规范做；需要当地注册工程师签章的报审文件，由当地工程师复核出具，我们不冒充。
 
 ### 几个能直接报的口径
 
@@ -90,6 +104,7 @@ Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway 
 
 - 海外模块化项目的长期供应关系
 - 想把房子整体交给我们配套、只留土建和收口的开发商与总包
+- 只有一张建筑图、需要我们做到加工图与安装图的客户
 - 需要中国端“技术 + 商务”一肩挑的 EPC
 - 用 AI 把报价、跟单、翻译流程自动化 —— 正在进行中
 
