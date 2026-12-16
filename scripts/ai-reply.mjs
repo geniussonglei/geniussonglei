@@ -5,10 +5,14 @@ import fs from 'node:fs';
 //   Secret  AI_API_KEY   你的 key
 //   Variable AI_BASE_URL  例：https://api.openai.com/v1
 //   Variable AI_MODEL     例：gpt-4o-mini
+//   Variable AI_FALLBACK_MODELS  可选，备用模型，逗号分隔（默认不用）
 const API_BASE = (process.env.AI_BASE_URL || 'https://models.github.ai/inference').replace(/\/+$/, '');
 const API_KEY = process.env.AI_API_KEY || process.env.GITHUB_TOKEN;
 const MODEL = process.env.AI_MODEL || 'openai/gpt-4.1-mini';
-const FALLBACK_MODELS = ['deepseek/DeepSeek-R1-0528', 'xai/grok-3-mini'];
+const FALLBACK_MODELS = (process.env.AI_FALLBACK_MODELS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
 const CONTACT = 'lei.song@quacent.com';
@@ -131,10 +135,16 @@ try {
 } catch (err) {
   console.error('生成失败：', err.message);
   const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 1200);
-  const hint = `\n\n接口：\`${API_BASE}\`　模型：\`${MODEL}\``;
+  // 对外只显示一句人话，技术细节藏在 HTML 注释里（页面上不渲染，排查时看原始内容即可）
   try {
     await postComment(
-      `AI 分身这会儿没应答上来（网络或接口异常，已自动重试 3 次）。\n\n技术原因：\`${reason}\`${hint}\n\n可以直接邮件联系宋磊：${CONTACT}`,
+      [
+        '问题已经收到，AI 分身这会儿没接上模型，稍后会补一版完整回答。',
+        '',
+        `急的话直接邮件联系宋磊：${CONTACT}。`,
+        '',
+        `<!-- 调试信息（不对外显示）｜接口：${API_BASE} ｜模型：${MODEL} ｜原因：${reason} -->`,
+      ].join('\n'),
     );
   } catch (e) {
     console.error('兜底评论也失败了：', e.message);
