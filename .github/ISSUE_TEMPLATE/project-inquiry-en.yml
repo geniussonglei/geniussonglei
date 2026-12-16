@@ -1,0 +1,40 @@
+---
+name: Project Inquiry (English)
+about: Describe your project and the AI twin will give a technical first pass; pricing and lead time come from Song Lei directly
+---
+
+## Location & climate
+
+- Country / city:
+- Minimum winter temperature:
+- Roof snow load (kN/m²):
+- Basic wind load (kN/m²):
+
+## Project type & size
+
+- Building type (residential / dormitory / hotel / office / other):
+- Number of storeys:
+- Gross floor area (m²):
+- Drawings available (yes / no — if no, we can start with the direction):
+
+## Preferred system & delivery scope
+
+- System (SIPs / LGSF / modular units / not sure yet):
+- Delivery scope (Shell Kit / Open Panel / Close Panel / not sure yet):
+- Site conditions (local crew available? installation supervision needed?):
+
+## Technical questions (1–3)
+
+1.
+2.
+3.
+
+## Materials on hand & timeline
+
+- What you can share (drawings / local code requirements / certification needs):
+- Project stage (concept / tender / awarded):
+
+---
+
+> Note: this is a technical discussion only. **Pricing, lead time, payment and contract terms are not handled in issues** — they go to Song Lei directly (lei.song@quacent.com).
+> Please do not post client names or contract values; this repository is public.
