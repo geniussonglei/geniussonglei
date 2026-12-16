@@ -3,6 +3,8 @@ name: AI Twin Reply
 on:
   issues:
     types: [opened]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
@@ -15,8 +17,14 @@ concurrency:
 
 jobs:
   reply:
-    # 机器人自己开的不回；开关：仓库 Variables 里把 AI_TWIN_DISABLED 设为 true 即停用
-    if: github.event.issue.user.type != 'Bot' && vars.AI_TWIN_DISABLED != 'true'
+    # 机器人开的不回；机器人评论不回；开关：仓库 Variables 里把 AI_TWIN_DISABLED 设为 true 即停用
+    # 评论事件里“像不像提问”的判定在 scripts/ai-reply.mjs 里做（客套话、已有回答的评论均跳过）
+    if: |
+      vars.AI_TWIN_DISABLED != 'true' &&
+      (
+        github.event_name == 'issues' && github.event.issue.user.type != 'Bot' ||
+        github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot'
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
