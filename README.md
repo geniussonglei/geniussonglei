@@ -4,21 +4,29 @@
 
 ### Song Lei · 宋磊
 
-**Prefab Modular Construction · Global Export**
+**SIPs & LGSF Structural Kits · Manufacturer · Global Export**
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=660&lines=SIPs+%7C+CSIPs%2BCSST+%7C+LGSF+%7C+Shell+Kit;Glulam+%7C+LVL+%7C+Bathroom+Pod+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&duration=3600&pause=1000&color=5FA8D3&center=true&vCenter=true&width=700&lines=20+years+of+SIPs+%26+LGSF+structural+kits;CSIPs%2BCSST+%7C+Shell+Kit+%7C+Turnkey+House+Packages;Glulam+%7C+LVL+%7C+Bathroom+Pod+%7C+BIPV+Roof;16+years+in+prefabricated+modular+buildings;Container+Loading+%7C+Certification+%7C+DDP" alt="typing" /></a>
 
 <br />
 
+<img src="https://img.shields.io/badge/Since%202007-SIPs%20%26%20LGSF%20Manufacturer-0E6B6B?style=flat-square" alt="since" />
 <img src="https://img.shields.io/badge/Dalian%2C%20China-0F2027?style=flat-square&logo=googlemaps&logoColor=white" alt="location" />
 <img src="https://img.shields.io/badge/16%20years-Prefab%20Export-2C5364?style=flat-square" alt="experience" />
-<img src="https://img.shields.io/badge/Sales%20Manager-Quacent-0E6B6B?style=flat-square" alt="role" />
 
 </div>
 
-## 把图纸变成集装箱 · I turn drawings into containers
+## 深耕 20 年的 SIPs / LGSF 预制结构套件生产商
 
-2010 年入行，到现在 16 年，做的都是预制装配式建筑的出口。客户最后悔的三件事，恰好都是我能提前拦住的：
+我们是一家工厂，不是贸易商。自 2007 年起只做一件事：**把房子拆成能在工厂生产、能装进集装箱、能在现场拼起来的结构套件**。
+
+- **主营业务** —— 房屋结构套件：SIPs 墙板/楼板/屋面板、CSIPs 水泥纤维板面板材、LGSF 冷弯薄壁型钢墙骨与桁架、结构木（SPF / LVL / Glulam）梁与底盘。工厂切割编号，现场只做装配。
+- **交付形式** —— Shell Kit / Open Panel / Close Panel 三种口径，按客户的施工能力和当地人工成本选。
+- **一站式配套** —— 结构之外，按客户要求把房子配齐：门窗、屋面（含 BIPV 光伏一体瓦）、保温与防水、整体卫浴模块、内装板材、五金、包装出运与单证。**图纸给到我们，出的是一套能直接开工的房子，不是一叠板材。**
+
+我是宋磊，2010 年入行，到现在 16 年，负责这条线在海外的技术与商务对接。
+
+客户最后悔的三件事，恰好都是我能提前拦住的：
 
 - **装柜量算错了** —— 按平方数推柜量，到了订舱才发现多出一个柜
 - **认证资料缺一片** —— 图纸很漂亮，结构材料没有 APA / ASTM 那几张纸
@@ -28,12 +36,13 @@
 
 ---
 
-### 我能牛给你什么
+### 我能给你什么
 
 | 环节 | 我做什么 |
 | :-- | :-- |
 | 询价 RFQ | 读图、拆 BOQ、判断哪种体系在成本和认证上最优 |
 | 技术配合 | 板型与结构木选型、U/R 值换算、ASTM 与结构计算资料配套 |
+| 配套定制 | 按需加门窗、屋面、卫浴模块、内装，给出整套清单与接口边界 |
 | 报价 | 分项报价、Shell Kit 口径拆解、海运费与关税构成说清 |
 | 交付 | 打包装柜方案、40HQ 装载率、单证与 DDP 清关协调到到岸 |
 
@@ -65,7 +74,7 @@ Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway 
 
 ### 背后的资料库
 
-这些年攒的技术资料都进了自己的知识库：产品样本、结构计算口径、U/R 值换算、装柜与包装方案、单证与认证清单、项目图纸，一万多份。**AI 分身回答前会先查这个库**，所以它给的规格和数字是有出处的，不是现编的。
+二十年攒的技术资料都进了自己的知识库：产品样本、结构计算口径、U/R 值换算、装柜与包装方案、单证与认证清单、项目图纸，一万多份。**AI 分身回答前会先查这个库**，所以它给的规格和数字是有出处的，不是现编的。
 
 **AI Twin 🤖 `live`**
 
@@ -80,7 +89,8 @@ Canada · USA · Mexico · France · Netherlands · Germany · Sweden · Norway 
 ### 我在找什么
 
 - 海外模块化项目的长期供应关系
-- 需要中国端“技术 + 商务”一肩挑的 EPC 与开发商
+- 想把房子整体交给我们配套、只留土建和收口的开发商与总包
+- 需要中国端“技术 + 商务”一肩挑的 EPC
 - 用 AI 把报价、跟单、翻译流程自动化 —— 正在进行中
 
 ### 联系
