@@ -5,8 +5,6 @@ import fs from 'node:fs';
 //   Secret  AI_API_KEY   你的 key
 //   Variable AI_BASE_URL  例：https://api.openai.com/v1
 //   Variable AI_MODEL     例：gpt-4o-mini
-// 说明：GitHub Models 免费额度按 Copilot 计划分档，Azure OpenAI 系列在 Copilot Free 档不可用，
-//       因此这里按顺序尝试多个模型，第一个成功的就用它。
 const API_BASE = (process.env.AI_BASE_URL || 'https://models.github.ai/inference').replace(/\/+$/, '');
 const API_KEY = process.env.AI_API_KEY || process.env.GITHUB_TOKEN;
 const MODEL = process.env.AI_MODEL || 'openai/gpt-4.1-mini';
@@ -14,7 +12,8 @@ const FALLBACK_MODELS = ['deepseek/DeepSeek-R1-0528', 'xai/grok-3-mini'];
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
 const CONTACT = 'lei.song@quacent.com';
-const ATTEMPTS = 2;
+const ATTEMPTS = 3;
+const BACKOFF_MS = [3000, 8000];
 
 const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const issue = event.issue;
@@ -39,8 +38,9 @@ const systemPrompt = `${persona}
 - 用提问者的语言回答（中文问就中文答，英文问就英文答）。
 - 正文控制在 300 字以内，先给结论。不要"首先/其次/综上所述"。
 - 遇到硬边界问题（报价数字、交期承诺、合同条款、客户信息、法律税务结论、评价他人、政治宗教）：一句话说明不能代表本人回答，并给出 ${CONTACT}。
+- 数字类参数只用 persona.md“参数底稿”里出现过的值；没有就说“这个得按项目算”，不要给估值或区间。
 - 绝不编造数字、客户名、项目名、案例。不确定就说不知道。
-- 不要输出 Markdown 标题（#），不要写"作为一个 AI"。`;
+- 不要输出 Markdown 标题（#），不要写"作为一个 AI"。不要输出思考过程。`;
 
 const question = `【标题】${issue.title}\n\n【正文】\n${(issue.body || '').slice(0, 4000) || '（无正文）'}`;
 
@@ -111,12 +111,15 @@ try {
         answer = await askModel(m);
         break;
       } catch (e) {
-        const msg = `${e.message}${i < ATTEMPTS && e.retryable ? '（重试中）' : ''}`;
-        console.log(`模型 ${m} 第 ${i} 次失败：${e.message}`);
-        if (i === ATTEMPTS || !e.retryable) {
-          failures.push(msg);
+        // 网络层错误（fetch failed / 超时）没有 status，也当作可重试
+        const retryable = e.retryable !== false && (e.retryable || !/HTTP \d{3}/.test(e.message || ''));
+        const last = i === ATTEMPTS || !retryable;
+        console.log(`模型 ${m} 第 ${i} 次失败：${e.message}${last ? '' : '，稍后重试'}`);
+        if (last) {
+          failures.push(`${m}: ${e.message}`);
           break;
         }
+        await sleep(BACKOFF_MS[i - 1] || 8000);
       }
     }
     if (answer) break;
@@ -131,7 +134,7 @@ try {
   const hint = `\n\n接口：\`${API_BASE}\`　模型：\`${MODEL}\``;
   try {
     await postComment(
-      `AI 分身这会儿没应答上来（生成失败）。\n\n技术原因：\`${reason}\`${hint}\n\n可以直接邮件联系宋磊：${CONTACT}`,
+      `AI 分身这会儿没应答上来（网络或接口异常，已自动重试 3 次）。\n\n技术原因：\`${reason}\`${hint}\n\n可以直接邮件联系宋磊：${CONTACT}`,
     );
   } catch (e) {
     console.error('兜底评论也失败了：', e.message);
