@@ -14,6 +14,7 @@ const FALLBACK_MODELS = ['deepseek/DeepSeek-R1-0528', 'xai/grok-3-mini'];
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
 const CONTACT = 'lei.song@quacent.com';
+const ATTEMPTS = 2;
 
 const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
 const issue = event.issue;
@@ -86,7 +87,9 @@ async function askModel(model) {
 
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
-    throw new Error(`${model} → HTTP ${res.status}: ${detail}`);
+    const err = new Error(`${model} → HTTP ${res.status}: ${detail}`);
+    err.retryable = res.status === 429 || res.status >= 500;
+    throw err;
   }
 
   const data = await res.json();
@@ -96,29 +99,39 @@ async function askModel(model) {
   return answer;
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 try {
   const models = [MODEL, ...FALLBACK_MODELS.filter((m) => m !== MODEL)];
   let answer = '';
-  let lastErr = null;
+  const failures = [];
   for (const m of models) {
-    try {
-      answer = await askModel(m);
-      if (answer) break;
-    } catch (e) {
-      lastErr = e;
-      console.log(`模型 ${m} 失败：${e.message}`);
+    for (let i = 1; i <= ATTEMPTS; i += 1) {
+      try {
+        answer = await askModel(m);
+        break;
+      } catch (e) {
+        const msg = `${e.message}${i < ATTEMPTS && e.retryable ? '（重试中）' : ''}`;
+        console.log(`模型 ${m} 第 ${i} 次失败：${e.message}`);
+        if (i === ATTEMPTS || !e.retryable) {
+          failures.push(msg);
+          break;
+        }
+      }
     }
+    if (answer) break;
   }
-  if (!answer) throw lastErr || new Error('所有模型均无返回');
+  if (!answer) throw new Error(failures.join(' | ') || '所有模型均无返回');
 
-  let body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
+  const body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
   await postComment(body + footer);
 } catch (err) {
   console.error('生成失败：', err.message);
-  const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 200);
+  const reason = String(err.message || '').replace(/\s+/g, ' ').slice(0, 1200);
+  const hint = `\n\n接口：\`${API_BASE}\`　模型：\`${MODEL}\``;
   try {
     await postComment(
-      `AI 分身这会儿没应答上来（生成失败）。\n\n技术原因：\`${reason}\`\n\n可以直接邮件联系宋磊：${CONTACT}`,
+      `AI 分身这会儿没应答上来（生成失败）。\n\n技术原因：\`${reason}\`${hint}\n\n可以直接邮件联系宋磊：${CONTACT}`,
     );
   } catch (e) {
     console.error('兜底评论也失败了：', e.message);
