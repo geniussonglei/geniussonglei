@@ -17,7 +17,7 @@
        font:16px/1.65 Roboto,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
   .wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
   header{background:linear-gradient(90deg,#161c53 0%,#1c5d57 55%,#24b45c 100%);
-         color:#fff;padding:22px 18px 20px;margin:0 0 0}
+         color:#fff;padding:22px 18px 20px;margin:0}
   header .in{max-width:508px;margin:0 auto;position:relative}
   .brand{font-size:11.5px;letter-spacing:.18em;color:rgba(255,255,255,.82);text-transform:uppercase}
   h1{font-size:19px;margin:8px 0 2px;font-weight:700;letter-spacing:.01em}
@@ -44,11 +44,11 @@
   .btns{margin-top:20px;display:flex;flex-direction:column;gap:10px}
   a.btn,button.btn{display:block;width:100%;text-align:center;text-decoration:none;padding:14px;
         border-radius:24px;font-size:14.5px;font-weight:700;font-family:inherit;letter-spacing:.05em;
-        border:1px solid transparent;cursor:pointer}
-  .primary{background:var(--green);color:#fff}
-  .primary:active{background:var(--green-d)}
-  .ghost{background:#fff;color:var(--navy);border-color:var(--line)}
-  .ghost:active{border-color:var(--green);color:var(--green)}
+        border:1px solid transparent;cursor:pointer;background:none;color:inherit}
+  a.btn.primary,button.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  a.btn.primary:active,button.btn.primary:active{background:var(--green-d);border-color:var(--green-d)}
+  a.btn.ghost,button.btn.ghost{background:#fff;color:var(--navy);border-color:#d8dadd}
+  a.btn.ghost:active,button.btn.ghost:active{border-color:var(--green);color:var(--green)}
   .tip{background:#f3faf6;border:1px solid #cdebd8;border-radius:8px;padding:12px 14px;
        font-size:12.5px;color:#17564b;line-height:1.6;margin-top:16px}
   footer{font-size:11.5px;color:#9a9a9a;text-align:center;line-height:1.7;margin-top:22px}
@@ -102,8 +102,8 @@
 
     <div class="btns">
       <a class="btn primary" href="./index.html" id="askBtn">Ask a question</a>
-      <a class="btn ghost" href="mailto:lei.song@quacent.com">Email me</a>
-      <button class="btn ghost" onclick="saveContact()">Save to contacts</button>
+      <a class="btn ghost" href="mailto:lei.song@quacent.com" id="mailBtn">Email me</a>
+      <button class="btn ghost" onclick="saveContact()" id="saveBtn">Save to contacts</button>
     </div>
 
     <div class="tip en">Areas, container counts, panel thickness and R-values are answered from published datasheets — no estimates. Quotations and lead times only by email.</div>
@@ -129,6 +129,10 @@ function applyLang(){
   if(b) b.textContent = en ? '中文' : 'EN';
   var a=document.getElementById('askBtn');
   if(a) a.textContent = en ? 'Ask a question' : '向我提问';
+  var m=document.getElementById('mailBtn');
+  if(m) m.textContent = en ? 'Email me' : '发邮件给我';
+  var s=document.getElementById('saveBtn');
+  if(s) s.textContent = en ? 'Save to contacts' : '存到通讯录';
   document.title = en ? 'Lei Song · Quacent · 宋磊' : '宋磊 · 阔森特 · Lei Song';
 }
 function saveContact(){
