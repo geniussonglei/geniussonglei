@@ -5,24 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>已提交 · Quacent</title>
 <style>
-  body{margin:0;background:#f6f8f9;color:#0f2027;
-       font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  :root{--navy:#161c53;--teal:#1c5d57;--green:#24b45c;--ink:#323232;--gray:#757575;--line:#e6e8ea}
+  body{margin:0;background:#f4faf6;color:var(--ink);
+       font:16px/1.7 Roboto,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
        display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-  .box{max-width:460px;background:#fff;border:1px solid #e4e9ec;border-radius:16px;padding:34px 26px;text-align:center}
-  .ok{width:56px;height:56px;border-radius:50%;background:#0e6b6b;color:#fff;font-size:30px;
+  .box{max-width:460px;background:#fff;border:1px solid var(--line);border-radius:8px;
+       box-shadow:0 1px 2px rgba(22,28,83,.06);overflow:hidden}
+  .bar{height:5px;background:linear-gradient(90deg,#161c53,#1c5d57,#24b45c)}
+  .inner{padding:32px 26px;text-align:center}
+  .ok{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;
       line-height:56px;margin:0 auto 18px}
   h1{font-size:20px;margin:0 0 10px}
-  p{font-size:14.5px;color:#5c656b;margin:8px 0}
-  a{color:#0e6b6b}
+  p{font-size:14.5px;color:#5f6468;margin:8px 0}
+  a{color:var(--green)}
 </style>
 </head>
 <body>
 <div class="box">
-  <div class="ok">✓</div>
-  <h1>问题已收到</h1>
-  <p>我们会在工作时间内查完技术资料后回复你。</p>
-  <p>急事请直接写信：<a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
-  <p style="margin-top:20px;font-size:13px;color:#8b949a">Your question has been received. We will reply after checking our technical library.</p>
+  <div class="bar"></div>
+  <div class="inner">
+    <div class="ok">✓</div>
+    <h1>问题已收到</h1>
+    <p>我们会在工作时间内查完技术资料后回复你。</p>
+    <p>急事请直接写信：<a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
+    <p style="margin-top:20px;font-size:13px;color:#8b949a">Your question has been received. We will reply after checking our technical library.</p>
+  </div>
 </div>
 </body>
 </html>
