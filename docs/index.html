@@ -72,6 +72,13 @@
   .fb{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 0;line-height:1.65}
   .fb .en2{display:block;font-size:12px;color:#9a9a9a}
   .fb a{text-decoration:underline}
+  button[disabled]{opacity:.75}
+  .notice{display:none;margin-top:16px;padding:13px 15px;border-radius:6px;font-size:14px;line-height:1.6}
+  .notice.show{display:block}
+  .notice small{display:block;font-size:12px;opacity:.85;margin-top:3px}
+  .notice.ok{background:var(--soft);border:1px solid var(--soft-b);color:var(--soft-t)}
+  .notice.err{background:#fdf2f1;border:1px solid #f3d3cf;color:#a8342a}
+  .notice.err a{color:#a8342a;font-weight:700}
   footer{font-size:12.5px;color:var(--gray);line-height:1.75;text-align:center;margin-top:26px;padding-top:18px}
   footer a{color:var(--green);text-decoration:none}
   .rule{height:2px;background:linear-gradient(90deg,#161c53,#1c5d57,#24b45c);margin:26px 0 18px;border-radius:1px}
@@ -117,12 +124,10 @@
 
   <div class="sect">直接发给我 · Send it to me directly</div>
 
-  <form class="card" id="form" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
+  <form class="card" id="form" action="https://api.web3forms.com/submit" method="POST">
     <input type="hidden" name="_subject" value="[网站提问] Quacent 技术咨询">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" value="https://geniussonglei.github.io/geniussonglei/thanks.html">
-    <input type="text" name="_honey" style="display:none">
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
 
     <label>称呼与公司 <em class="en2">Name &amp; company</em> <span class="req">*</span></label>
     <input name="称呼与公司" required placeholder="王工 / Mr. Wang · XX 建设 / ABC Construction">
@@ -156,9 +161,18 @@
       </div>
     </div>
 
-    <button type="submit">提交问题<span class="ben">SEND QUESTION</span></button>
+    <button type="submit" id="sendBtn">提交问题<span class="ben">SEND QUESTION</span></button>
 
-    <p class="fb">提交后若一直停在本页（部分网络会拦境外表单服务），请点
+    <div class="notice ok" id="noticeOk">
+      已发出，正在跳转…<small>Sent. Redirecting to the confirmation page.</small>
+    </div>
+    <div class="notice err" id="noticeErr">
+      发送没成功。<a href="#" id="mailLink2">点这里用邮件发送</a>（内容会自动带出），或直接写信给
+      <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a>。
+      <small>Submission failed. <a href="#" class="mailen">Send it by email instead</a> — your answers are carried over.</small>
+    </div>
+
+    <p class="fb">提交后若没反应，请点
       <a href="#" id="mailLink">这里用邮件发送</a>，内容会自动带出。
       <span class="en2">If nothing happens after submitting, <a href="#" class="mailen">send it by email instead</a> — your answers are carried over.</span>
     </p>
@@ -202,18 +216,65 @@ function mailtoLink(){
     + encodeURIComponent('[技术咨询] '+fieldVal('咨询类别'))
     + '&body=' + encodeURIComponent(body);
 }
-Array.prototype.forEach.call(document.querySelectorAll('#mailLink, .mailen'), function(a){
+Array.prototype.forEach.call(document.querySelectorAll('#mailLink, #mailLink2, .mailen'), function(a){
   a.addEventListener('click', function(e){
     e.preventDefault();
     window.location.href = mailtoLink();
   });
 });
-document.getElementById('form').addEventListener('submit', function(){
-  setTimeout(function(){
-    if(location.href.indexOf('thanks.html')<0){
-      document.querySelectorAll('.fb').forEach(function(p){ p.style.color='#c0392b'; });
+
+var WEB3FORMS_KEY = 'cccad425-a705-49cb-a77b-11066ce90738';   // Quacent Ask（web3forms 后台）
+var THANKS = 'https://geniussonglei.github.io/geniussonglei/thanks.html';
+
+var form = document.getElementById('form');
+var btn  = document.getElementById('sendBtn');
+var okBox= document.getElementById('noticeOk');
+var errBox=document.getElementById('noticeErr');
+
+if(WEB3FORMS_KEY) form.setAttribute('action','https://api.web3forms.com/submit');
+
+form.addEventListener('submit', function(e){
+  if(!WEB3FORMS_KEY){ e.preventDefault(); window.location.href = mailtoLink(); return; }
+  if(!window.fetch){ return; }
+
+  e.preventDefault();
+
+  var honey = form.querySelector('[name="_gotcha"]');
+  if(honey && honey.value){ okBox.className='notice ok show'; return; }
+
+  okBox.className='notice ok';
+  errBox.className='notice err';
+  btn.disabled = true;
+  btn.innerHTML = '发送中…<span class="ben">SENDING</span>';
+
+  var data = {access_key:WEB3FORMS_KEY, subject:'[网站提问] Quacent 技术咨询', from_name:'Quacent Ask'};
+  Array.prototype.forEach.call(form.querySelectorAll('[name]'), function(el){
+    if(el.name.charAt(0)==='_') return;
+    if(el.value) data[el.name] = el.value;
+  });
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  var opts = {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+              body:JSON.stringify(data)};
+  if(ctrl) opts.signal = ctrl.signal;
+
+  fetch('https://api.web3forms.com/submit', opts).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; });
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    var j = res.j || {};
+    if(!res.ok || j.success === false){
+      throw new Error((j.errors && j.errors[0] && j.errors[0].message) || j.message || 'HTTP error');
     }
-  }, 15000);
+    okBox.className='notice ok show';
+    setTimeout(function(){ window.location.href = THANKS; }, 1000);
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    btn.disabled = false;
+    btn.innerHTML = '提交问题<span class="ben">SEND QUESTION</span>';
+    errBox.className='notice err show';
+    try{ console.warn('[ask] submit failed:', err && err.message); }catch(_){}
+  });
 });
 initDoors();
 </script>
