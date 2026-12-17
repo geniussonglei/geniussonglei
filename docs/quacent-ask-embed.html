@@ -65,12 +65,20 @@
          background:var(--green);border:0;border-radius:24px;font-family:inherit;letter-spacing:.04em;cursor:pointer}
   button .ben{display:block;font-size:11.5px;font-weight:400;opacity:.9;letter-spacing:.08em;margin-top:1px}
   button:active{background:var(--green-d)}
+  button[disabled]{opacity:.75;cursor:default}
   .alt{text-align:center;font-size:15px;color:var(--gray);margin-top:14px}
   .alt a,.fb a{color:var(--green)}
   .alt .en2{display:block;font-size:12px;color:#9a9a9a}
   .fb{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 0;line-height:1.65}
   .fb .en2{display:block;font-size:12px;color:#9a9a9a}
   .fb a{text-decoration:underline}
+  /* 提交结果提示 */
+  .notice{display:none;margin-top:16px;padding:13px 15px;border-radius:6px;font-size:14px;line-height:1.6}
+  .notice.show{display:block}
+  .notice small{display:block;font-size:12px;opacity:.85;margin-top:3px}
+  .notice.ok{background:var(--soft);border:1px solid var(--soft-b);color:var(--soft-t)}
+  .notice.err{background:#fdf2f1;border:1px solid #f3d3cf;color:#a8342a}
+  .notice.err a{color:#a8342a;font-weight:700}
   /* 名片块 */
   .mono{width:84px;height:84px;border-radius:50%;background:var(--navy);border:1px solid var(--gold);
         display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
@@ -149,12 +157,11 @@
 
   <div class="sect" id="form-anchor">直接发给我 · Send it to me directly</div>
 
-  <form class="card" id="form" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
+  <form class="card" id="form" action="https://formspree.io/f/" method="POST">
+    <!-- Formspree：JS 会用下面 FORMSPREE_ID 覆盖 action；_next 用于无 JS 时的跳转 -->
     <input type="hidden" name="_subject" value="[网站提问] Quacent 技术咨询">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" value="https://geniussonglei.github.io/geniussonglei/thanks.html">
-    <input type="text" name="_honey" style="display:none">
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
 
     <label>称呼与公司 <em class="en2">Name &amp; company</em> <span class="req">*</span></label>
     <input name="称呼与公司" required placeholder="王工 / Mr. Wang · XX 建设 / ABC Construction">
@@ -188,9 +195,18 @@
       </div>
     </div>
 
-    <button type="submit">提交问题<span class="ben">SEND QUESTION</span></button>
+    <button type="submit" id="sendBtn">提交问题<span class="ben">SEND QUESTION</span></button>
 
-    <p class="fb">提交后若一直停在本页（部分网络会拦境外表单服务），请点
+    <div class="notice ok" id="noticeOk">
+      已发出，正在跳转…<small>Sent. Redirecting to the confirmation page.</small>
+    </div>
+    <div class="notice err" id="noticeErr">
+      发送没成功。<a href="#" id="mailLink2">点这里用邮件发送</a>（内容会自动带出），或直接写信给
+      <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a>。
+      <small>Submission failed. <a href="#" class="mailen">Send it by email instead</a> — your answers are carried over.</small>
+    </div>
+
+    <p class="fb">提交后若没反应，请点
       <a href="#" id="mailLink">这里用邮件发送</a>，内容会自动带出。
       <span class="en2">If nothing happens after submitting, <a href="#" class="mailen">send it by email instead</a> — your answers are carried over.</span>
     </p>
@@ -254,6 +270,20 @@
 </div>
 
 <script>
+/* ============================================================
+   两个后端，填一个就行；两个都留空时，提交自动改成发邮件（不死表单）。
+   填写方式：把引号里换成那一串 key，保存即可，其他都不用动。
+   ============================================================ */
+
+/* 方案 1（推荐，免注册）：web3forms.com 首页只填邮箱 → 立刻收到 Access Key */
+var WEB3FORMS_KEY = 'cccad425-a705-49cb-a77b-11066ce90738';   // Quacent Ask（web3forms 后台）
+
+/* 方案 2：Formspree 后台 Forms → Integration → HTML 里的表单 ID */
+var FORMSPREE_ID = '';    // ← 例如 'mzzbqkdo'
+
+var THANKS = 'https://geniussonglei.github.io/geniussonglei/thanks.html';
+var TO_EMAIL = 'lei.song@quacent.com';
+
 var REPO_NEW_ISSUE = 'https://github.com/geniussonglei/geniussonglei/issues/new';
 
 function issueUrl(){
@@ -277,21 +307,83 @@ function mailtoLink(){
     +'\n\n问题 / Question:\n'+fieldVal('问题');
   return 'mailto:lei.song@quacent.com?subject='
     + encodeURIComponent('[技术咨询] '+fieldVal('咨询类别'))
-    + '&body=' + encodeURIComponent(body);
+    +'&body=' + encodeURIComponent(body);
 }
-Array.prototype.forEach.call(document.querySelectorAll('#mailLink, .mailen'), function(a){
+Array.prototype.forEach.call(document.querySelectorAll('#mailLink, #mailLink2, .mailen'), function(a){
   a.addEventListener('click', function(e){
     e.preventDefault();
     window.location.href = mailtoLink();
   });
 });
-document.getElementById('form').addEventListener('submit', function(){
-  setTimeout(function(){
-    if(document.body.contains(document.getElementById('form'))){
-      document.querySelectorAll('.fb').forEach(function(p){ p.style.color='#c0392b'; });
+
+var form = document.getElementById('form');
+var btn  = document.getElementById('sendBtn');
+var okBox= document.getElementById('noticeOk');
+var errBox=document.getElementById('noticeErr');
+
+var MODE = WEB3FORMS_KEY ? 'web3forms' : (FORMSPREE_ID ? 'formspree' : 'mailto');
+if(MODE==='web3forms') form.setAttribute('action','https://api.web3forms.com/submit');
+if(MODE==='formspree') form.setAttribute('action','https://formspree.io/f/'+FORMSPREE_ID);
+
+form.addEventListener('submit', function(e){
+  /* 一个 key 都没填：直接转邮件，避免死表单 */
+  if(MODE==='mailto'){
+    e.preventDefault();
+    window.location.href = mailtoLink();
+    return;
+  }
+  if(!window.fetch){ return; }   /* 老浏览器走原生 POST（action + _next） */
+
+  e.preventDefault();
+
+  /* 蜜罐有值 = 机器人，静默当作已发送，不发请求 */
+  var honey = form.querySelector('[name="_gotcha"]');
+  if(honey && honey.value){ okBox.className='notice ok show'; return; }
+
+  okBox.className='notice ok';
+  errBox.className='notice err';
+  btn.disabled = true;
+  btn.innerHTML = '发送中…<span class="ben">SENDING</span>';
+
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  var url, opts;
+
+  if(MODE==='web3forms'){
+    var data = {access_key:WEB3FORMS_KEY, subject:'[网站提问] Quacent 技术咨询', from_name:'Quacent Ask'};
+    Array.prototype.forEach.call(form.querySelectorAll('[name]'), function(el){
+      if(el.name.charAt(0)==='_') return;
+      if(el.value) data[el.name] = el.value;
+    });
+    url = 'https://api.web3forms.com/submit';
+    opts = {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+            body:JSON.stringify(data)};
+  }else{
+    url = 'https://formspree.io/f/'+FORMSPREE_ID;
+    opts = {method:'POST', headers:{'Accept':'application/json'}, body:new FormData(form)};
+  }
+  if(ctrl) opts.signal = ctrl.signal;
+
+  fetch(url, opts).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; });
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    var j = res.j || {};
+    if(!res.ok || j.success === false){
+      var msg = (j.errors && j.errors[0] && j.errors[0].message) || j.message || 'HTTP error';
+      throw new Error(msg);
     }
-  }, 15000);
+    okBox.className='notice ok show';
+    setTimeout(function(){ window.location.href = THANKS; }, 1000);
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    btn.disabled = false;
+    btn.innerHTML = '提交问题<span class="ben">SEND QUESTION</span>';
+    errBox.className='notice err show';
+    try{ console.warn('[ask-ai] submit failed:', err && err.message); }catch(_){}
+  });
 });
+
 function saveContact(){
   var v=['BEGIN:VCARD','VERSION:3.0',
     'N:Song;Lei;;;','FN:宋磊 Lei Song',
