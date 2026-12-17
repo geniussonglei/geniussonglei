@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>向 Quacent 技术提问 · Ask Quacent</title>
-<meta name="description" content="SIPs & LGSF 结构套件技术咨询，无需注册，直接提交。">
+<meta name="description" content="SIPs &amp; LGSF 结构套件技术咨询：可以先问我的 AI 分身，也可以直接发我邮箱。">
 <style>
   :root{
     --navy:#161c53;--teal:#1c5d57;--green:#24b45c;--green-d:#1da04f;
@@ -26,6 +26,19 @@
         margin-bottom:16px;box-shadow:0 1px 2px rgba(22,28,83,.05)}
   .tip{background:var(--soft);border:1px solid var(--soft-b);border-radius:8px;padding:14px 16px;
        font-size:14px;color:var(--soft-t);margin-bottom:18px;line-height:1.6}
+  .sect{font-size:15px;font-weight:700;color:var(--ink);margin:26px 0 12px;
+        letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+  .sect:before{content:"";width:22px;height:2px;background:var(--green);flex:none}
+  .door{display:flex;flex-direction:column;gap:4px;text-decoration:none;
+        background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 18px 16px;
+        margin-bottom:12px;box-shadow:0 1px 2px rgba(22,28,83,.05);position:relative}
+  .door:active{border-color:var(--green)}
+  .dtag{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:700}
+  .dh{font-size:17px;font-weight:700;color:var(--navy);margin-top:2px}
+  .dd{font-size:13.5px;color:var(--gray);line-height:1.6;margin-top:4px}
+  .dn{font-size:12.5px;color:#9a9a9a;margin-top:8px}
+  .door-a{border-left:3px solid var(--green);padding-left:16px}
+  .door-b{border-left:3px solid var(--navy);padding-left:16px}
   label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin:18px 0 7px;
         letter-spacing:.02em}
   label:first-of-type{margin-top:0}
@@ -60,26 +73,52 @@
   <div class="in" style="position:relative">
     <button class="langbtn" onclick="setLang()">EN</button>
     <div class="brand">Quacent · Dalian · Since 2007</div>
-    <h1 class="cn">向我们的技术团队提问</h1>
-    <h1 class="en">Ask our technical team</h1>
-    <p class="sub cn">SIPs / LGSF 结构套件 · 无需注册，填完直接到我们邮箱</p>
-    <p class="sub en">SIPs / LGSF structural kits · No account needed</p>
+    <h1 class="cn">向我提问，或先问我的 AI 分身</h1>
+    <h1 class="en">Ask me — or ask my AI assistant first</h1>
+    <p class="sub cn">SIPs / LGSF 结构套件 · 两条路，随你挑</p>
+    <p class="sub en">SIPs / LGSF structural kits · two ways, your choice</p>
   </div>
 </header>
 
 <div class="wrap">
 
   <div class="tip cn">
-    这个页面不用登录、不用注册。提交后我们会查完技术资料再回复你。<br>
-    涉及<strong>报价、交期、合同</strong>的，请直接发邮件到 lei.song@quacent.com。
+    两条路都可以。<strong>AI 分身</strong>答得快、只给有出处的数字；<strong>我本人</strong>答得准，但不一定当天回。<br>
+    涉及<strong>报价、交期、合同</strong>的，两条路都不答，请直接发邮件到 lei.song@quacent.com。
   </div>
   <div class="tip en">
-    No login, no sign-up. Your question goes straight to our team and is answered after
-    checking our technical library. For <strong>quotations or lead times</strong>, please
-    email lei.song@quacent.com directly.
+    Both routes work. The <strong>AI assistant</strong> answers fast and only with numbers it can source;
+    <strong>I</strong> answer more precisely, but not always the same day. <strong>Quotations, lead times
+    and contracts</strong> are out of scope on both routes — email lei.song@quacent.com directly.
   </div>
 
-  <form class="card" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
+  <div class="sect cn">选一种问法</div>
+  <div class="sect en">Pick a route</div>
+
+  <a class="door door-a" id="askCN" href="#" target="_blank" rel="noopener">
+    <span class="dtag">01 · 快</span>
+    <span class="dh cn">先问我的 AI 分身</span>
+    <span class="dh en">Ask my AI assistant</span>
+    <span class="dd cn">跳到我的 GitHub，问题公开留档。AI 分身通常 1 小时内先给一版带出处的回答，我随后会看、会补。</span>
+    <span class="dd en">Opens my GitHub; the question stays on record. The AI assistant usually posts a sourced answer within an hour, and I review it afterwards.</span>
+    <span class="dn cn">需要 GitHub 账号 · 回答公开，别人也看得到</span>
+    <span class="dn en">GitHub account required · answers are public</span>
+  </a>
+
+  <a class="door door-b" href="#form">
+    <span class="dtag">02 · 准</span>
+    <span class="dh cn">直接发给我，我本人回</span>
+    <span class="dh en">Send it to me directly</span>
+    <span class="dd cn">填几个空就提交，内容直接进我邮箱，不公开。适合项目对接、图纸、需要人判断的事。</span>
+    <span class="dd en">Fill in a few fields; it lands in my inbox, not in public. Best for projects, drawings and anything needing human judgement.</span>
+    <span class="dn cn">不用注册任何账号 · 内容只到我的邮箱</span>
+    <span class="dn en">No account needed · goes only to my inbox</span>
+  </a>
+
+  <div class="sect cn" id="form-anchor">直接发给我（我本人回）</div>
+  <div class="sect en">Send it to me directly</div>
+
+  <form class="card" id="form" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
     <input type="hidden" name="_subject" value="[网站提问] Quacent 技术咨询">
     <input type="hidden" name="_captcha" value="false">
     <input type="hidden" name="_template" value="table">
@@ -138,16 +177,26 @@
 
   <div class="rule"></div>
   <footer>
-    <span class="cn">本页提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
+    <span class="cn">提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
     <span class="en">Submissions are for technical discussion only and do not constitute a quotation, lead time or any commercial commitment.</span>
     <br>Quacent · No.10 Quannan St, Free Trade Zone, Dalian, China · +86-411-87187755
   </footer>
 </div>
 <script>
+var REPO_NEW_ISSUE = 'https://github.com/geniussonglei/geniussonglei/issues/new';
+
 function setLang(){
   var h=document.documentElement;
   h.lang = h.lang==='en' ? 'zh-CN' : 'en';
   applyLang();
+}
+function issueUrl(){
+  var en = document.documentElement.lang==='en';
+  var title = en ? '[Ask] ' : '[提问] ';
+  var body = en
+    ? '**Question**\n\n\n**Project country**\n\n**Floor area (if known)**\n\n**Panel / system in mind (if any)**\n\n---\nNo need to add anything else; my AI assistant will answer here from its technical library. For quotations or lead times, email lei.song@quacent.com.'
+    : '**问题**\n\n\n**项目所在地**\n\n**建筑面积（如已知）**\n\n**想用的体系或板型（如已有想法）**\n\n---\n其他不用写；我的 AI 分身会在这里用技术资料回答。涉及报价、交期请发邮件 lei.song@quacent.com。';
+  return REPO_NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
 }
 function applyLang(){
   var en = document.documentElement.lang==='en';
@@ -161,6 +210,8 @@ function applyLang(){
   });
   var b=document.querySelector('.langbtn');
   if(b) b.textContent = en ? '中文' : 'EN';
+  var a=document.getElementById('askCN');
+  if(a) a.setAttribute('href', issueUrl());
 }
 function fieldVal(n){
   var el=document.querySelector('form [name="'+n+'"]');
@@ -184,7 +235,7 @@ function mailtoLink(){
     window.location.href = mailtoLink();
   });
 });
-document.querySelector('form').addEventListener('submit', function(){
+document.getElementById('form').addEventListener('submit', function(){
   setTimeout(function(){
     if(location.href.indexOf('thanks.html')<0){
       document.querySelectorAll('.fb').forEach(function(p){ p.style.color='#c0392b'; });
