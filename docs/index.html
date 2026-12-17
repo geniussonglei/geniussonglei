@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>向 Quacent 技术提问 · Ask Quacent</title>
-<meta name="description" content="SIPs &amp; LGSF 结构套件技术咨询：可以先问我的 AI 分身，也可以直接发我邮箱。">
+<title>Ask Quacent · 向 Quacent 技术提问</title>
+<meta name="description" content="Technical questions on SIPs &amp; LGSF structural kits: ask my AI assistant first, or send it straight to my inbox.">
 <style>
   :root{
     --navy:#161c53;--teal:#1c5d57;--green:#24b45c;--green-d:#1da04f;
@@ -64,6 +64,7 @@
   .rule{height:2px;background:linear-gradient(90deg,#161c53,#1c5d57,#24b45c);margin:26px 0 18px;border-radius:1px}
   .en{display:none}
   html[lang="en"] .cn{display:none}html[lang="en"] .en{display:block}
+  html[lang="zh-CN"] .cn{display:block}
   .langbtn{position:absolute;right:0;top:-4px;font-size:12px;color:#fff;border:1px solid rgba(255,255,255,.75);
            border-radius:20px;padding:4px 12px;background:transparent;width:auto;margin:0;font-weight:400;letter-spacing:.04em}
 </style>
@@ -71,54 +72,54 @@
 <body>
 <header>
   <div class="in" style="position:relative">
-    <button class="langbtn" onclick="setLang()">EN</button>
+    <button class="langbtn" onclick="setLang()">中文</button>
     <div class="brand">Quacent · Dalian · Since 2007</div>
-    <h1 class="cn">向我提问，或先问我的 AI 分身</h1>
     <h1 class="en">Ask me — or ask my AI assistant first</h1>
-    <p class="sub cn">SIPs / LGSF 结构套件 · 两条路，随你挑</p>
+    <h1 class="cn">向我提问，或先问我的 AI 分身</h1>
     <p class="sub en">SIPs / LGSF structural kits · two ways, your choice</p>
+    <p class="sub cn">SIPs / LGSF 结构套件 · 两条路，随你挑</p>
   </div>
 </header>
 
 <div class="wrap">
 
-  <div class="tip cn">
-    两条路都可以。<strong>AI 分身</strong>答得快、只给有出处的数字；<strong>我本人</strong>答得准，但不一定当天回。<br>
-    涉及<strong>报价、交期、合同</strong>的，两条路都不答，请直接发邮件到 lei.song@quacent.com。
-  </div>
   <div class="tip en">
     Both routes work. The <strong>AI assistant</strong> answers fast and only with numbers it can source;
     <strong>I</strong> answer more precisely, but not always the same day. <strong>Quotations, lead times
     and contracts</strong> are out of scope on both routes — email lei.song@quacent.com directly.
   </div>
+  <div class="tip cn">
+    两条路都可以。<strong>AI 分身</strong>答得快、只给有出处的数字；<strong>我本人</strong>答得准，但不一定当天回。<br>
+    涉及<strong>报价、交期、合同</strong>的，两条路都不答，请直接发邮件到 lei.song@quacent.com。
+  </div>
 
-  <div class="sect cn">选一种问法</div>
   <div class="sect en">Pick a route</div>
+  <div class="sect cn">选一种问法</div>
 
   <a class="door door-a" id="askCN" href="#" target="_blank" rel="noopener">
-    <span class="dtag cn">01 · 快</span>
     <span class="dtag en">01 · Fast</span>
-    <span class="dh cn">先问我的 AI 分身</span>
+    <span class="dtag cn">01 · 快</span>
     <span class="dh en">Ask my AI assistant</span>
-    <span class="dd cn">跳到我的 GitHub，问题公开留档。AI 分身先给一版带出处的回答，我随后会看、会补。</span>
+    <span class="dh cn">先问我的 AI 分身</span>
     <span class="dd en">Opens my GitHub; the question stays on record. The AI assistant posts a sourced answer first, and I review it afterwards.</span>
-    <span class="dn cn">需要 GitHub 账号 · 回答公开 · 每天 8:00–23:00 每小时答一轮</span>
+    <span class="dd cn">跳到我的 GitHub，问题公开留档。AI 分身先给一版带出处的回答，我随后会看、会补。</span>
     <span class="dn en">GitHub account required · answers are public · answered hourly, 08:00–23:00 (UTC+8)</span>
+    <span class="dn cn">需要 GitHub 账号 · 回答公开 · 每天 8:00–23:00 每小时答一轮</span>
   </a>
 
   <a class="door door-b" href="#form">
-    <span class="dtag cn">02 · 准</span>
     <span class="dtag en">02 · Precise</span>
-    <span class="dh cn">直接发给我，我本人回</span>
+    <span class="dtag cn">02 · 准</span>
     <span class="dh en">Send it to me directly</span>
-    <span class="dd cn">填几个空就提交，内容直接进我邮箱，不公开。适合项目对接、图纸、需要人判断的事。</span>
+    <span class="dh cn">直接发给我，我本人回</span>
     <span class="dd en">Fill in a few fields; it lands in my inbox, not in public. Best for projects, drawings and anything needing human judgement.</span>
-    <span class="dn cn">不用注册任何账号 · 内容只到我的邮箱</span>
+    <span class="dd cn">填几个空就提交，内容直接进我邮箱，不公开。适合项目对接、图纸、需要人判断的事。</span>
     <span class="dn en">No account needed · goes only to my inbox</span>
+    <span class="dn cn">不用注册任何账号 · 内容只到我的邮箱</span>
   </a>
 
-  <div class="sect cn">直接发给我（我本人回）</div>
   <div class="sect en">Send it to me directly</div>
+  <div class="sect cn">直接发给我（我本人回）</div>
 
   <form class="card" id="form" action="https://formsubmit.co/lei.song@quacent.com" method="POST">
     <input type="hidden" name="_subject" value="[网站提问] Quacent 技术咨询">
@@ -127,16 +128,16 @@
     <input type="hidden" name="_next" value="https://geniussonglei.github.io/geniussonglei/thanks.html">
     <input type="text" name="_honey" style="display:none">
 
-    <label class="cn">称呼与公司 <span class="req">*</span></label>
     <label class="en">Name &amp; company <span class="req">*</span></label>
-    <input name="称呼与公司" required placeholder="例：王工 / XX 建设" data-ph-en="e.g. Mr. Wang / ABC Construction">
+    <label class="cn">称呼与公司 <span class="req">*</span></label>
+    <input name="称呼与公司" required placeholder="e.g. Mr. Wang / ABC Construction" data-ph-cn="例：王工 / XX 建设">
 
-    <label class="cn">邮箱或微信 <span class="req">*</span></label>
     <label class="en">Email or WeChat <span class="req">*</span></label>
-    <input name="联系方式" required placeholder="name@company.com" data-ph-en="name@company.com">
+    <label class="cn">邮箱或微信 <span class="req">*</span></label>
+    <input name="联系方式" required placeholder="name@company.com" data-ph-cn="name@company.com">
 
-    <label class="cn">想咨询什么</label>
     <label class="en">Topic</label>
+    <label class="cn">想咨询什么</label>
     <select name="咨询类别">
       <option data-en="System choice: SIPs or LGSF">体系选型：SIPs 还是 LGSF</option>
       <option data-en="Panel thickness &amp; R-value / insulation">板厚与 R 值 / 保温</option>
@@ -148,39 +149,39 @@
       <option data-en="Other">其他</option>
     </select>
 
-    <label class="cn">具体问题 <span class="req">*</span></label>
     <label class="en">Your question <span class="req">*</span></label>
-    <textarea name="问题" required placeholder="例：加拿大项目，屋面雪载 4.0 kPa，两层，想用 SIPs，选多厚的板？" data-ph-en="e.g. Two-storey house in Canada, roof snow load 4.0 kPa, SIPs — which panel thickness?"></textarea>
+    <label class="cn">具体问题 <span class="req">*</span></label>
+    <textarea name="问题" required placeholder="e.g. Two-storey house in Canada, roof snow load 4.0 kPa, SIPs — which panel thickness?" data-ph-cn="例：加拿大项目，屋面雪载 4.0 kPa，两层，想用 SIPs，选多厚的板？"></textarea>
 
     <div class="row">
       <div>
-        <label class="cn">项目所在地</label>
         <label class="en">Project country</label>
-        <input name="项目所在地" placeholder="Canada" data-ph-en="Canada">
+        <label class="cn">项目所在地</label>
+        <input name="项目所在地" placeholder="Canada" data-ph-cn="Canada">
       </div>
       <div>
-        <label class="cn">建筑面积（如已知）</label>
         <label class="en">Floor area</label>
-        <input name="面积" placeholder="200 m²" data-ph-en="200 m²">
+        <label class="cn">建筑面积（如已知）</label>
+        <input name="面积" placeholder="200 m²" data-ph-cn="200 m²">
       </div>
     </div>
 
-    <button type="submit" class="cn">提交问题</button>
     <button type="submit" class="en">Send question</button>
+    <button type="submit" class="cn">提交问题</button>
 
-    <p class="fb cn">提交后若一直停在本页（部分网络会拦截境外表单服务），请点
-      <a href="#" id="mailcn">这里用邮件发送</a>，内容会自动带出。</p>
     <p class="fb en">If nothing happens after submitting (some networks block the form service),
       <a href="#" id="mailen">send it by email instead</a> — your answers are carried over.</p>
+    <p class="fb cn">提交后若一直停在本页（部分网络会拦截境外表单服务），请点
+      <a href="#" id="mailcn">这里用邮件发送</a>，内容会自动带出。</p>
 
-    <p class="alt cn">急事？直接写信给 <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
     <p class="alt en">In a hurry? Email <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
+    <p class="alt cn">急事？直接写信给 <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
   </form>
 
   <div class="rule"></div>
   <footer>
-    <span class="cn">提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
     <span class="en">Submissions are for technical discussion only and do not constitute a quotation, lead time or any commercial commitment.</span>
+    <span class="cn">提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
     <br>Quacent · No.10 Quannan St, Free Trade Zone, Dalian, China · +86-411-87187755
   </footer>
 </div>
@@ -193,7 +194,7 @@ function setLang(){
   applyLang();
 }
 function issueUrl(){
-  var en = document.documentElement.lang==='en';
+  var en = document.documentElement.lang!=='zh-CN';
   var title = en ? '[Ask] ' : '[提问] ';
   var body = en
     ? '**Question**\n\n\n**Project country**\n\n**Floor area (if known)**\n\n**Panel / system in mind (if any)**\n\n---\nNo need to add anything else; my AI assistant will answer here from its technical library. For quotations or lead times, email lei.song@quacent.com.'
@@ -201,9 +202,9 @@ function issueUrl(){
   return REPO_NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
 }
 function applyLang(){
-  var en = document.documentElement.lang==='en';
-  document.querySelectorAll('[data-ph-en]').forEach(function(el){
-    if(el.dataset.phCn===undefined) el.dataset.phCn = el.getAttribute('placeholder')||'';
+  var en = document.documentElement.lang!=='zh-CN';
+  document.querySelectorAll('[data-ph-cn]').forEach(function(el){
+    if(el.dataset.phEn===undefined) el.dataset.phEn = el.getAttribute('placeholder')||'';
     el.setAttribute('placeholder', en ? el.dataset.phEn : el.dataset.phCn);
   });
   document.querySelectorAll('option[data-en]').forEach(function(o){
