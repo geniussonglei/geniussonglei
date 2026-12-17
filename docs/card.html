@@ -44,6 +44,8 @@
   .v a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
   .v a:active{color:var(--green);border-color:var(--green)}
   .v small{display:block;color:#9a9a9a;font-size:12px;margin-top:1px}
+  .v.hot{font-size:15px;font-weight:700;color:var(--navy)}
+  .v.hot a{color:var(--navy);border-color:#cfe9da}
   .btns{margin-top:20px;display:flex;flex-direction:column;gap:10px}
   a.btn,button.btn{display:block;width:100%;text-align:center;text-decoration:none;padding:12px;
         border-radius:24px;font-size:14.5px;font-weight:700;font-family:inherit;letter-spacing:.04em;
@@ -86,6 +88,10 @@
 
     <div class="sep"></div>
 
+    <div class="row"><div class="k">手机<em>Mobile</em></div>
+      <div class="v hot"><a href="tel:+8618641193003">+86 186 4119 3003</a>
+        <small>微信同号 / Also on WeChat</small></div></div>
+
     <div class="row"><div class="k">电话<em>Phone</em></div>
       <div class="v"><a href="tel:+8641187187755">+86-411-87187755</a></div></div>
 
@@ -100,6 +106,7 @@
 
     <div class="btns">
       <a class="btn primary" href="./index.html">向我提问<em>Ask a question</em></a>
+      <a class="btn ghost" href="tel:+8618641193003">打个电话<em>Call me</em></a>
       <a class="btn ghost" href="mailto:lei.song@quacent.com">发邮件给我<em>Email me</em></a>
       <button class="btn ghost" onclick="saveContact()">存到通讯录<em>Save to contacts</em></button>
     </div>
@@ -121,10 +128,12 @@ function saveContact(){
     'N:Song;Lei;;;','FN:宋磊 Lei Song',
     'ORG:Dalian Quacent New Building Materials Co., Ltd.',
     'TITLE:Sales Manager',
-    'TEL;TYPE=WORK,VOICE:+86-411-87187755',
+    'TEL;TYPE=CELL,VOICE:+8618641193003',
+    'TEL;TYPE=WORK,VOICE:+8641187187755',
     'EMAIL;TYPE=WORK:lei.song@quacent.com',
     'ADR;TYPE=WORK:;;No.10 Quannan St, Free Trade Zone;Dalian;Liaoning;116600;China',
     'URL:https://geniussonglei.github.io/geniussonglei/',
+    'NOTE:WeChat +8618641193003',
     'END:VCARD'].join('\r\n');
   var blob=new Blob([v],{type:'text/vcard;charset=utf-8'});
   var url=URL.createObjectURL(blob);
