@@ -8,7 +8,7 @@
 <style>
   :root{--dark:#0f2027;--teal:#0e6b6b;--gray:#6e767c;--line:#e4e9ec;--bg:#f6f8f9}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--dark);
+  body{margin:0;background:var(--bg);color:var(--dark);overflow-x:hidden;
        font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
   .wrap{max-width:640px;margin:0 auto;padding:0 18px 40px}
   header{background:var(--dark);color:#fff;padding:26px 18px 22px;margin:0 -18px 22px}
@@ -46,7 +46,7 @@
 <body>
 <header>
   <div class="in" style="position:relative">
-    <button class="langbtn" onclick="var h=document.documentElement;h.lang=h.lang==='en'?'zh-CN':'en';this.textContent=h.lang==='en'?'中文':'EN'">EN</button>
+    <button class="langbtn" onclick="setLang()">EN</button>
     <div class="brand">Quacent · Dalian · Since 2007</div>
     <h1 class="cn">向我们的技术团队提问</h1>
     <h1 class="en">Ask our technical team</h1>
@@ -76,39 +76,39 @@
 
     <label class="cn">称呼与公司 <span class="req">*</span></label>
     <label class="en">Name &amp; company <span class="req">*</span></label>
-    <input name="称呼与公司" required placeholder="例：王工 / XX 建设">
+    <input name="称呼与公司" required placeholder="例：王工 / XX 建设" data-ph-en="e.g. Mr. Wang / ABC Construction">
 
     <label class="cn">邮箱或微信 <span class="req">*</span></label>
     <label class="en">Email or WeChat <span class="req">*</span></label>
-    <input name="联系方式" required placeholder="name@company.com">
+    <input name="联系方式" required placeholder="name@company.com" data-ph-en="name@company.com">
 
     <label class="cn">想咨询什么</label>
     <label class="en">Topic</label>
     <select name="咨询类别">
-      <option>体系选型：SIPs 还是 LGSF</option>
-      <option>板厚与 R 值 / 保温</option>
-      <option>装柜量 / 包装 / 运费</option>
-      <option>认证与报审资料（ICC-ES / SIPA）</option>
-      <option>设计与出图（拆图 / 加工图 / 安装图）</option>
-      <option>材料与荷载（OSB / EPS / 雪载 / 风载）</option>
-      <option>交付口径（Shell Kit / Open / Close Panel）</option>
-      <option>其他</option>
+      <option data-en="System choice: SIPs or LGSF">体系选型：SIPs 还是 LGSF</option>
+      <option data-en="Panel thickness &amp; R-value / insulation">板厚与 R 值 / 保温</option>
+      <option data-en="Container loading / packing / freight">装柜量 / 包装 / 运费</option>
+      <option data-en="Certification &amp; submittals (ICC-ES / SIPA)">认证与报审资料（ICC-ES / SIPA）</option>
+      <option data-en="Design &amp; drawings (framing / fabrication / erection)">设计与出图（拆图 / 加工图 / 安装图）</option>
+      <option data-en="Materials &amp; loads (OSB / EPS / snow / wind)">材料与荷载（OSB / EPS / 雪载 / 风载）</option>
+      <option data-en="Scope (Shell Kit / Open / Close Panel)">交付口径（Shell Kit / Open / Close Panel）</option>
+      <option data-en="Other">其他</option>
     </select>
 
     <label class="cn">具体问题 <span class="req">*</span></label>
     <label class="en">Your question <span class="req">*</span></label>
-    <textarea name="问题" required placeholder="例：加拿大项目，屋面雪载 4.0 kPa，两层，想用 SIPs，选多厚的板？"></textarea>
+    <textarea name="问题" required placeholder="例：加拿大项目，屋面雪载 4.0 kPa，两层，想用 SIPs，选多厚的板？" data-ph-en="e.g. Two-storey house in Canada, roof snow load 4.0 kPa, SIPs — which panel thickness?"></textarea>
 
     <div class="row">
       <div>
         <label class="cn">项目所在地</label>
         <label class="en">Project country</label>
-        <input name="项目所在地" placeholder="Canada">
+        <input name="项目所在地" placeholder="Canada" data-ph-en="Canada">
       </div>
       <div>
         <label class="cn">建筑面积（如已知）</label>
         <label class="en">Floor area</label>
-        <input name="面积" placeholder="200 m²">
+        <input name="面积" placeholder="200 m²" data-ph-en="200 m²">
       </div>
     </div>
 
@@ -125,5 +125,26 @@
     <br>Quacent · No.10 Quannan St, Free Trade Zone, Dalian, China · +86-411-87187755
   </footer>
 </div>
+<script>
+function setLang(){
+  var h=document.documentElement;
+  h.lang = h.lang==='en' ? 'zh-CN' : 'en';
+  applyLang();
+}
+function applyLang(){
+  var en = document.documentElement.lang==='en';
+  document.querySelectorAll('[data-ph-en]').forEach(function(el){
+    if(el.dataset.phCn===undefined) el.dataset.phCn = el.getAttribute('placeholder')||'';
+    el.setAttribute('placeholder', en ? el.dataset.phEn : el.dataset.phCn);
+  });
+  document.querySelectorAll('option[data-en]').forEach(function(o){
+    if(o.dataset.cn===undefined) o.dataset.cn = o.textContent;
+    o.textContent = en ? o.dataset.en : o.dataset.cn;
+  });
+  var b=document.querySelector('.langbtn');
+  if(b) b.textContent = en ? '中文' : 'EN';
+}
+applyLang();
+</script>
 </body>
 </html>
