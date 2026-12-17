@@ -119,9 +119,9 @@
     <button type="submit" class="en">Send question</button>
 
     <p class="fb cn">提交后若一直停在本页（部分网络会拦截境外表单服务），请点
-      <a href="#" id="mailcn">这里用邮件发送</a>，或直接写 lei.song@quacent.com。</p>
+      <a href="#" id="mailcn">这里用邮件发送</a>，内容会自动带出。</p>
     <p class="fb en">If nothing happens after submitting (some networks block the form service),
-      <a href="#" id="maile n">send it by email instead</a> or write to lei.song@quacent.com.</p>
+      <a href="#" id="mailen">send it by email instead</a> — your answers are carried over.</p>
 
     <p class="alt cn">急事？直接写信给 <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
     <p class="alt en">In a hurry? Email <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
@@ -167,15 +167,17 @@ function mailtoLink(){
     + encodeURIComponent('[技术咨询] '+fieldVal('咨询类别'))
     + '&body=' + encodeURIComponent(body);
 }
-document.getElementById('mailcn').addEventListener('click', function(e){
-  e.preventDefault();
-  window.location.href = mailtoLink();
+['mailcn','mailen'].forEach(function(id){
+  var a=document.getElementById(id);
+  if(a) a.addEventListener('click', function(e){
+    e.preventDefault();
+    window.location.href = mailtoLink();
+  });
 });
-document.querySelector('.langbtn').addEventListener('click', setLang);
 document.querySelector('form').addEventListener('submit', function(){
   setTimeout(function(){
     if(location.href.indexOf('thanks.html')<0){
-      document.querySelectorAll('.fb').forEach(function(p){ p.style.color='#c0392b'; p.style.display='block'; });
+      document.querySelectorAll('.fb').forEach(function(p){ p.style.color='#c0392b'; });
     }
   }, 15000);
 });
