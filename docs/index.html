@@ -32,7 +32,7 @@
   .req{color:var(--green)}
   input,select,textarea{width:100%;padding:12px 13px;font-size:16px;font-family:inherit;
        color:var(--ink);background:#fff;border:1px solid #d8dadd;border-radius:6px;outline:none}
-  input:focus,select,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,180,92,.12)}
+  input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,180,92,.12)}
   textarea{min-height:118px;resize:vertical}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#757575 50%),
           linear-gradient(135deg,#757575 50%,transparent 50%);
@@ -47,9 +47,8 @@
   .alt a,.fb a{color:var(--green)}
   .fb{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 0;line-height:1.65}
   .fb a{text-decoration:underline}
-  footer{font-size:12.5px;color:var(--gray);line-height:1.75;text-align:center;margin-top:26px;
-         padding-top:18px;border-top:2px solid transparent;
-         border-image:linear-gradient(90deg,#161c53,#1c5d57,#24b45c) 1}
+  footer{font-size:12.5px;color:var(--gray);line-height:1.75;text-align:center;margin-top:26px;padding-top:18px}
+  .rule{height:2px;background:linear-gradient(90deg,#161c53,#1c5d57,#24b45c);margin:26px 0 18px;border-radius:1px}
   .en{display:none}
   html[lang="en"] .cn{display:none}html[lang="en"] .en{display:block}
   .langbtn{position:absolute;right:0;top:-4px;font-size:12px;color:#fff;border:1px solid rgba(255,255,255,.75);
@@ -103,7 +102,7 @@
       <option data-en="Container loading / packing / freight">装柜量 / 包装 / 运费</option>
       <option data-en="Certification &amp; submittals (ICC-ES / SIPA)">认证与报审资料（ICC-ES / SIPA）</option>
       <option data-en="Design &amp; drawings (framing / fabrication / erection)">设计与出图（拆图 / 加工图 / 安装图）</option>
-      <option data-en="Materials &amp; loads (OSB / EPS / snow / wind)">材料与荷载（OSB / EPS / 雪载 / 风载）</option>
+      <option data-en="Materials &amp; loads (OSB / EPS / snow / wind)">材料与荷载（OSB / EPS / snow / 风载）</option>
       <option data-en="Scope (Shell Kit / Open / Close Panel)">交付口径（Shell Kit / Open / Close Panel）</option>
       <option data-en="Other">其他</option>
     </select>
@@ -137,6 +136,7 @@
     <p class="alt en">In a hurry? Email <a href="mailto:lei.song@quacent.com">lei.song@quacent.com</a></p>
   </form>
 
+  <div class="rule"></div>
   <footer>
     <span class="cn">本页提交内容仅用于技术沟通，不构成报价、交期或任何商务承诺。</span>
     <span class="en">Submissions are for technical discussion only and do not constitute a quotation, lead time or any commercial commitment.</span>
