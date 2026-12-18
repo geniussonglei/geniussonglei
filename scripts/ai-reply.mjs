@@ -171,11 +171,12 @@ async function imaPost(path, payload) {
   return data?.data || {};
 }
 
-// 从返回条目里挑一段正文：字段名因接口而异，按候选列表探测
+// 从返回条目里挑一段正文：search_knowledge 返回 highlight_content（命中片段），
+// 其余字段名按候选列表兼容，取不到正文才退回文件名。
 function pickText(item) {
-  for (const k of ['content', 'text', 'chunk', 'snippet', 'highlight', 'summary', 'desc']) {
+  for (const k of ['highlight_content', 'content', 'text', 'chunk', 'snippet', 'highlight', 'summary', 'desc']) {
     const v = item?.[k];
-    if (typeof v === 'string' && v.trim().length >= 40) return v.trim();
+    if (typeof v === 'string' && v.trim().length >= 20) return v.trim();
   }
   return '';
 }
@@ -199,17 +200,12 @@ async function fetchImaContexts(text) {
   const docs = new Map(); // media_id -> title
   const excerpts = []; // { title, text }
   const seenText = new Set();
-  let loggedKeys = false;
 
   for (const kw of kws) {
-    // 1) 文档检索（原有能力，稳）
+    // 文档检索：返回里带 highlight_content（命中正文片段），标题只是兜底
     try {
       const data = await imaPost('search_knowledge', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
       const items = listOf(data);
-      if (!loggedKeys && items.length) {
-        console.log(`ima 文档字段：${Object.keys(items[0]).join(',')}`);
-        loggedKeys = true;
-      }
       for (const it of items) {
         const title = String(it.title || '').trim();
         if (!title || it.media_type === 99) continue; // 99 = 文件夹
@@ -222,28 +218,6 @@ async function fetchImaContexts(text) {
       }
     } catch (e) {
       console.log(`ima 检索「${kw}」失败：${e.message}`);
-    }
-
-    // 2) 正文分片检索（新能力；接口不通就静默退回文档标题）
-    if (excerpts.length < 4) {
-      try {
-        const data = await imaPost('search_knowledge_chunk', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
-        const items = listOf(data);
-        if (items.length && !loggedKeys) {
-          console.log(`ima 分片字段：${Object.keys(items[0]).join(',')}`);
-          loggedKeys = true;
-        }
-        for (const it of items) {
-          const t = pickText(it);
-          if (!t || seenText.has(t)) continue;
-          seenText.add(t);
-          const title = String(it.title || it.media_name || it.file_name || '未标注来源').trim();
-          excerpts.push({ title, text: t.slice(0, 700) });
-          if (excerpts.length >= 4) break;
-        }
-      } catch (e) {
-        console.log(`ima 分片检索「${kw}」不可用：${e.message}`);
-      }
     }
 
     if (docs.size >= 8 && excerpts.length >= 4) break;
