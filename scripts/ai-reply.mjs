@@ -365,7 +365,7 @@ async function fetchImaContexts(text) {
 
   // 检索接口不给正文（实测 highlight_content 恒为空串），改用 get_media_info 取原文，最多 2 份
   if (!excerpts.length && docs.size) {
-    const picked = [...docs.entries()].slice(0, 2);
+    const picked = [...docs.entries()].slice(0, 3);
     for (let i = 0; i < picked.length; i += 1) {
       const [mediaId, title] = picked[i];
       try {
@@ -374,6 +374,9 @@ async function fetchImaContexts(text) {
         if (full && !seenText.has(head)) {
           seenText.add(head);
           excerpts.push({ title, text: full.slice(0, 900) });
+          console.log(`第 ${i + 1} 份正文已取到，${full.length} 字`);
+        } else {
+          console.log(`第 ${i + 1} 份没取到可用正文（${full ? '重复' : '空/格式不支持'}）`);
         }
       } catch (e) {
         // 不打印文件名（仓库公开，文件名可能含客户/项目信息）
