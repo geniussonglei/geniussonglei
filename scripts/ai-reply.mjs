@@ -165,10 +165,14 @@ function imaKeywords(text, opts = {}) {
   const hits = IMA_DOMAIN.filter((d) => lower.includes(d.toLowerCase()));
   const specific = hits.filter((h) => !IMA_GENERIC.has(h.toLowerCase()));
   const generic = hits.filter((h) => IMA_GENERIC.has(h.toLowerCase()));
-  const tokens = src
+  const rawTokens = src
     .split(/[^0-9A-Za-z\u4e00-\u9fa5]+/)
     .map((s) => s.trim())
     .filter((s) => s.length >= 2 && !IMA_STOP.has(s.toLowerCase()));
+  // 纯数字，以及“包含噪声词的整体词”（如“链路复测”）都不适合当检索词
+  const noisy = (s) =>
+    /^\d+$/.test(s) || [...IMA_STOP].some((w) => w.length >= 2 && s.toLowerCase().includes(w));
+  const tokens = rawTokens.filter((s) => !noisy(s));
   // 具体词优先（拼缝、防水、装柜…），通用词垫底
   const ordered = opts.genericOnly ? [...generic, ...tokens] : [...specific, ...tokens, ...generic];
   const out = [];
@@ -176,6 +180,8 @@ function imaKeywords(text, opts = {}) {
     if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
     if (out.length >= (opts.limit || 4)) break;
   }
+  // 兜底：过滤太狠时退回原始词表，绝不出现“没关键词、直接不检索”
+  if (!out.length) return rawTokens.slice(0, 3);
   return out;
 }
 
