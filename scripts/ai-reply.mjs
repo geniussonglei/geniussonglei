@@ -116,28 +116,45 @@ const question = comment
 
 const imaText = comment ? `${issue.title} ${issue.body || ''} ${comment.body || ''}` : `${issue.title} ${issue.body || ''}`;
 
-// ---------- ima 知识库检索（只取文件名，不取正文） ----------
+// ---------- ima 知识库检索：关键词命中文档 → 尽量取正文片段 ----------
+// 老口径只拿文件名，等于让模型凭标题猜内容；这里改成拿正文片段，取不到才退回文件名。
 const IMA_STOP = new Set([
   'the', 'and', 'for', 'with', 'how', 'what', 'please', 'about', 'your', 'our',
   'this', 'that', 'can', 'does', 'need', 'test', 'debug',
+  // 测试/流程类噪声词：常出现在标题里，但不代表问题主题
+  '测试', '请忽略', '忽略', '联调', '验证', '连通性', '探针', 'probe', 'pro',
+  'ask', 'issue', '问题', '咨询', '请问', '一下', '你们', '我们',
 ]);
 
+// 业务词典：提问里命中这些词，优先拿它当检索词
+const IMA_DOMAIN = [
+  'SIPs', 'SIP', 'LGSF', 'CSIPs', 'CSST', 'EPS', 'OSB', 'SPF', 'LVL', 'Glulam', 'BIPV',
+  'R值', 'U值', '板厚', '装柜', '集装箱', '40HQ', '45HQ', '雪载', '雪荷载', '屋面', '保温',
+  '气密', '防水', '门窗', '卫浴', '模块', '结构木', '桁架', '拆图', '出图', '认证',
+  'ICC-ES', 'ASTM', 'SIPA', '包装', '单证', '清关', 'DDP', 'CIF', 'FOB', '关税',
+  '吊装', '堆放', '坡度', '拼缝', 'spline', '度假屋', 'ADU', 'Granny Flat',
+];
+
 function imaKeywords(text) {
-  const raw = String(text || '')
+  const src = String(text || '')
     .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/[（(][^）)]{0,24}(测试|请忽略|联调|验证|连通性)[^）)]{0,24}[）)]/g, ' ');
+  const lower = src.toLowerCase();
+  const hits = IMA_DOMAIN.filter((d) => lower.includes(d.toLowerCase()));
+  const tokens = src
     .split(/[^0-9A-Za-z\u4e00-\u9fa5]+/)
     .map((s) => s.trim())
     .filter((s) => s.length >= 2 && !IMA_STOP.has(s.toLowerCase()));
   const out = [];
-  for (const w of raw) {
+  for (const w of [...hits, ...tokens]) {
     if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
-    if (out.length >= 4) break;
+    if (out.length >= 3) break;
   }
   return out;
 }
 
-async function imaSearchOne(query) {
-  const res = await fetch('https://ima.qq.com/openapi/wiki/v1/search_knowledge', {
+async function imaPost(path, payload) {
+  const res = await fetch(`https://ima.qq.com/openapi/wiki/v1/${path}`, {
     method: 'POST',
     headers: {
       'ima-openapi-clientid': IMA_CID,
@@ -145,38 +162,99 @@ async function imaSearchOne(query) {
       'ima-openapi-ctx': 'ai-twin',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ knowledge_base_id: IMA_KB, query, cursor: '' }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   if (data?.code !== 0) throw new Error(`code ${data?.code} ${data?.msg || ''}`);
-  return data?.data?.info_list || [];
+  return data?.data || {};
 }
 
-async function fetchImaTitles(text) {
+// 从返回条目里挑一段正文：字段名因接口而异，按候选列表探测
+function pickText(item) {
+  for (const k of ['content', 'text', 'chunk', 'snippet', 'highlight', 'summary', 'desc']) {
+    const v = item?.[k];
+    if (typeof v === 'string' && v.trim().length >= 40) return v.trim();
+  }
+  return '';
+}
+
+function listOf(data) {
+  if (!data) return [];
+  for (const k of ['info_list', 'chunk_list', 'list', 'items', 'chunks']) {
+    if (Array.isArray(data[k])) return data[k];
+  }
+  return [];
+}
+
+async function fetchImaContexts(text) {
   if (!IMA_CID || !IMA_KEY) {
     console.log('未配置 ima（IMA_CLIENT_ID / IMA_API_KEY），跳过资料检索');
-    return [];
+    return { docs: [], excerpts: [] };
   }
   const kws = imaKeywords(text);
-  if (!kws.length) return [];
-  const seen = new Map();
+  if (!kws.length) return { docs: [], excerpts: [] };
+
+  const docs = new Map(); // media_id -> title
+  const excerpts = []; // { title, text }
+  const seenText = new Set();
+  let loggedKeys = false;
+
   for (const kw of kws) {
+    // 1) 文档检索（原有能力，稳）
     try {
-      for (const it of await imaSearchOne(kw)) {
+      const data = await imaPost('search_knowledge', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
+      const items = listOf(data);
+      if (!loggedKeys && items.length) {
+        console.log(`ima 文档字段：${Object.keys(items[0]).join(',')}`);
+        loggedKeys = true;
+      }
+      for (const it of items) {
         const title = String(it.title || '').trim();
         if (!title || it.media_type === 99) continue; // 99 = 文件夹
-        if (!seen.has(it.media_id)) seen.set(it.media_id, title);
+        if (!docs.has(it.media_id)) docs.set(it.media_id, title);
+        const t = pickText(it);
+        if (t && !seenText.has(t)) {
+          seenText.add(t);
+          excerpts.push({ title, text: t.slice(0, 700) });
+        }
       }
     } catch (e) {
       console.log(`ima 检索「${kw}」失败：${e.message}`);
     }
-    if (seen.size >= 8) break;
+
+    // 2) 正文分片检索（新能力；接口不通就静默退回文档标题）
+    if (excerpts.length < 4) {
+      try {
+        const data = await imaPost('search_knowledge_chunk', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
+        const items = listOf(data);
+        if (items.length && !loggedKeys) {
+          console.log(`ima 分片字段：${Object.keys(items[0]).join(',')}`);
+          loggedKeys = true;
+        }
+        for (const it of items) {
+          const t = pickText(it);
+          if (!t || seenText.has(t)) continue;
+          seenText.add(t);
+          const title = String(it.title || it.media_name || it.file_name || '未标注来源').trim();
+          excerpts.push({ title, text: t.slice(0, 700) });
+          if (excerpts.length >= 4) break;
+        }
+      } catch (e) {
+        console.log(`ima 分片检索「${kw}」不可用：${e.message}`);
+      }
+    }
+
+    if (docs.size >= 8 && excerpts.length >= 4) break;
   }
-  const titles = [...seen.values()].slice(0, 8);
-  console.log(`ima 检索关键词：${kws.join(' / ')}；命中 ${titles.length} 条`);
-  return titles;
+
+  const docTitles = [...docs.values()].slice(0, 8);
+  const finalExcerpts = excerpts.slice(0, 4);
+  console.log(
+    `ima 检索关键词：${kws.join(' / ')}；命中文档 ${docTitles.length} 条；正文片段 ${finalExcerpts.length} 段`,
+  );
+  return { docs: docTitles, excerpts: finalExcerpts };
 }
 
 const footer = `\n\n---\n<sub>🤖 我是宋磊的 AI 分身，不是本人。以上内容不构成报价、交期或任何商务承诺。正式询价请联系 ${CONTACT}。</sub>`;
@@ -238,15 +316,19 @@ async function askModel(provider, model) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
-  // 先查 ima 知识库，把命中资料的主题带进上下文，再让模型作答
-  let imaTitles = [];
+  // 先查 ima 知识库（优先正文片段，其次文件名），把证据带进上下文，再让模型作答
+  let ima = { docs: [], excerpts: [] };
   try {
-    imaTitles = await fetchImaTitles(imaText);
+    ima = await fetchImaContexts(imaText);
   } catch (e) {
     console.log(`ima 检索异常，按无资料作答：${e.message}`);
   }
-  if (imaTitles.length) {
-    systemPrompt += `\n\n---\n# 内部资料命中（宋磊 ima 知识库的文件名，只给了标题）\n${imaTitles
+  if (ima.excerpts.length) {
+    systemPrompt += `\n\n---\n# 内部资料正文片段（宋磊 ima 知识库，带原文件名）\n${ima.excerpts
+      .map((x, i) => `## 片段 ${i + 1}｜来源：${x.title}\n${x.text}`)
+      .join('\n\n')}\n- 这些是资料原文片段，可以当事实依据用：讲体系、做法、注意事项时优先照它的口径。\n- 数字仍以参数底稿为准：片段里出现的项目专属取值（某一项目的雪载、风载、板厚、装柜张数等）不得当成通用值，也不得据此推算新数字；底稿没有的数就说“这个得按项目算”。\n- 片段与底稿冲突时按底稿，并补一句“具体按项目图纸和当地规范复核”。\n- 回答里不要写文件名、客户名、项目名，不要引用价格、合同条款。`;
+  } else if (ima.docs.length) {
+    systemPrompt += `\n\n---\n# 内部资料命中（宋磊 ima 知识库的文件名，只给了标题）\n${ima.docs
       .map((t) => `- ${t}`)
       .join('\n')}\n- 这些只是文件标题，不等于你知道文件内容。只用来判断这一题该往哪个方向讲，具体参数仍以参数底稿为准。\n- 回答里绝对不要写出这些文件名、客户名、项目名，也不要推测文件里的价格或合同条款。`;
   }
@@ -278,7 +360,11 @@ try {
   if (!answer) throw new Error(failures.join(' | ') || '所有模型均无返回');
 
   const body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
-  const refLine = imaTitles.length ? '\n\n<sub>参考资料：宋磊的 ima 知识库内部资料（按标题检索）。</sub>' : '';
+  const refLine = ima.excerpts.length
+    ? '\n\n<sub>参考资料：宋磊的 ima 知识库原文片段（按主题检索）。</sub>'
+    : ima.docs.length
+      ? '\n\n<sub>参考资料：宋磊的 ima 知识库内部资料（按标题检索）。</sub>'
+      : '';
   await postComment(body + refLine + footer);
 } catch (err) {
   console.error('生成失败：', err.message);
