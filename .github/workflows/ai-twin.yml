@@ -46,6 +46,8 @@ jobs:
           AI_API_KEY_2: ${{ secrets.AI_API_KEY_2 }}
           AI_BASE_URL_2: ${{ vars.AI_BASE_URL_2 }}
           AI_MODEL_2: ${{ vars.AI_MODEL_2 }}
+          # 主备顺序，如 2,1 表示先走备用接口（境外 runner 上方舟不稳时用）
+          AI_PROVIDER_ORDER: ${{ vars.AI_PROVIDER_ORDER }}
           # ima 知识库；配了就每题先检索内部资料再作答
           IMA_CLIENT_ID: ${{ secrets.IMA_CLIENT_ID }}
           IMA_API_KEY: ${{ secrets.IMA_API_KEY }}
