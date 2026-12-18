@@ -1,4 +1,10 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
 
 // 模型接口配置（全部通过仓库 Settings → Secrets and variables → Actions 注入）
 // 主接口：
@@ -49,6 +55,16 @@ function buildProviders() {
     });
   } else {
     console.log('未配置备用接口（AI_BASE_URL_2 / AI_API_KEY_2），只走主接口');
+  }
+  // 主备顺序可配：AI_PROVIDER_ORDER=2,1 表示先走备用接口（境外 runner 访问方舟不稳时用）
+  const order = (process.env.AI_PROVIDER_ORDER || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (order.length) {
+    const picked = order.map((n) => list.find((p) => p.name === n)).filter(Boolean);
+    const rest = list.filter((p) => !picked.includes(p));
+    return [...picked, ...rest];
   }
   return list;
 }
@@ -196,6 +212,78 @@ function listOf(data) {
   return [];
 }
 
+// 取原文：get_media_info 拿签名 URL → 下载 → 抽纯文本
+// 支持：PDF（pdftotext）、docx/pptx/xlsx（解压取 XML 文字）、纯文本；其它格式返回空
+async function fetchDocText(mediaId) {
+  const info = await imaPost('get_media_info', { media_id: mediaId });
+  const urlInfo = info?.url_info || info?.media_info?.url_info || {};
+  const url = urlInfo.url || info?.url || '';
+  if (!url) return '';
+  const headers = urlInfo.headers && typeof urlInfo.headers === 'object' ? urlInfo.headers : undefined;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) return '';
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (!buf.length) return '';
+
+  const clean = (s) =>
+    String(s || '')
+      .replace(/\r/g, '\n')
+      .replace(/[ \t\u00a0]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+  const tmp = path.join(os.tmpdir(), `ima-${mediaId}.bin`);
+  try {
+    // PDF：%PDF
+    if (buf.subarray(0, 4).toString('latin1') === '%PDF') {
+      fs.writeFileSync(tmp, buf);
+      try {
+        const { stdout } = await run('pdftotext', ['-f', '1', '-l', '8', '-enc', 'UTF-8', tmp, '-'], {
+          maxBuffer: 8 * 1024 * 1024,
+          timeout: 20000,
+        });
+        return clean(stdout);
+      } catch (e) {
+        console.log(`pdftotext 不可用或失败：${e.message.split('\n')[0]}`);
+        return '';
+      }
+    }
+    // Office 2007+：zip → 取正文 XML
+    if (buf[0] === 0x50 && buf[1] === 0x4b) {
+      fs.writeFileSync(tmp, buf);
+      for (const entry of ['word/document.xml', 'ppt/slides/slide1.xml', 'xl/sharedStrings.xml']) {
+        try {
+          const { stdout } = await run('unzip', ['-p', tmp, entry], {
+            maxBuffer: 8 * 1024 * 1024,
+            timeout: 15000,
+          });
+          const txt = clean(
+            stdout
+              .replace(/<\/w:p>|<\/a:p>/g, '\n')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>'),
+          );
+          if (txt.length >= 40) return txt;
+        } catch {
+          /* 该格式没有这个条目，继续试下一个 */
+        }
+      }
+      return '';
+    }
+    // 纯文本类
+    const asText = clean(buf.toString('utf8'));
+    return /[\u4e00-\u9fa5A-Za-z]{20,}/.test(asText) ? asText : '';
+  } finally {
+    try {
+      fs.unlinkSync(tmp);
+    } catch {
+      /* 临时文件不存在就算了 */
+    }
+  }
+}
+
 async function fetchImaContexts(text) {
   if (!IMA_CID || !IMA_KEY) {
     console.log('未配置 ima（IMA_CLIENT_ID / IMA_API_KEY），跳过资料检索');
@@ -248,6 +336,26 @@ async function fetchImaContexts(text) {
     const genericKws = imaKeywords(text, { genericOnly: true, limit: 3 });
     const extra = genericKws.filter((k) => !kws.some((x) => x.toLowerCase() === k.toLowerCase()));
     if (extra.length) await runPass(extra);
+  }
+
+  // 检索接口不给正文（实测 highlight_content 恒为空串），改用 get_media_info 取原文，最多 2 份
+  if (!excerpts.length && docs.size) {
+    const picked = [...docs.entries()].slice(0, 2);
+    for (let i = 0; i < picked.length; i += 1) {
+      const [mediaId, title] = picked[i];
+      try {
+        const full = await fetchDocText(mediaId);
+        const head = full.slice(0, 120);
+        if (full && !seenText.has(head)) {
+          seenText.add(head);
+          excerpts.push({ title, text: full.slice(0, 900) });
+        }
+      } catch (e) {
+        // 不打印文件名（仓库公开，文件名可能含客户/项目信息）
+        console.log(`取第 ${i + 1} 份原文失败：${e.message.split('\n')[0]}`);
+      }
+      if (excerpts.length >= 2) break;
+    }
   }
 
   const docTitles = [...docs.values()].slice(0, 8);
@@ -361,11 +469,10 @@ try {
   if (!answer) throw new Error(failures.join(' | ') || '所有模型均无返回');
 
   const body = answer.length > 2200 ? answer.slice(0, 2200) + '…' : answer;
+  // 只有真的拿到正文片段才标出处；只有文件名时宁可不写，避免暗示内容有出处
   const refLine = ima.excerpts.length
     ? '\n\n<sub>参考资料：宋磊的 ima 知识库原文片段（按主题检索）。</sub>'
-    : ima.docs.length
-      ? '\n\n<sub>参考资料：宋磊的 ima 知识库内部资料（按标题检索）。</sub>'
-      : '';
+    : '';
   await postComment(body + refLine + footer);
 } catch (err) {
   console.error('生成失败：', err.message);
