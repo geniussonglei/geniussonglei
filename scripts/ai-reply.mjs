@@ -133,6 +133,8 @@ const question = comment
   : `【标题】${issue.title}\n\n【正文】\n${(issue.body || '').slice(0, 4000) || '（无正文）'}`;
 
 const imaText = comment ? `${issue.title} ${issue.body || ''} ${comment.body || ''}` : `${issue.title} ${issue.body || ''}`;
+// 检索词优先取“正文 + 评论”：标题里常混着仓库名、项目地名这类词，会让检索方向偏
+const imaBodyText = comment ? `${issue.body || ''} ${comment.body || ''}` : `${issue.body || ''}`;
 
 // ---------- ima 知识库检索：关键词命中文档 → 尽量取正文片段 ----------
 // 老口径只拿文件名，等于让模型凭标题猜内容；这里改成拿正文片段，取不到才退回文件名。
@@ -143,6 +145,15 @@ const IMA_STOP = new Set([
   '测试', '请忽略', '忽略', '联调', '验证', '连通性', '探针', 'probe', 'pro',
   'ask', 'issue', '问题', '咨询', '请问', '一下', '你们', '我们',
   '方舟', '链路', '复测', 'ark', 'deepseek', 'api',
+  // 仓库/值班流程自身产生的词：常出现在 issue 标题里，跟提问主题无关
+  'github', 'repo', 'readme', 'persona', 'workflow', 'actions', 'commit',
+  'branch', '仓库', '分身', '评论', '定时', '值班', '回复', '自动',
+  // 中文里没有词边界，切出来的碎句常混着这些虚词，检索价值为零
+  '想问', '请问', '怎么', '怎样', '如何', '是否', '可以', '需要', '什么',
+  '为什么', '多少', '多久', '有没有', '的话', '现场', '目前', '现在',
+  // 英文虚词
+  'do', 'you', 'is', 'are', 'it', 'to', 'of', 'in', 'on', 'if', 'be', 'we',
+  'they', 'when', 'where', 'which', 'should', 'would', 'could', 'have', 'has', 'not',
 ]);
 
 // 业务词典：提问里命中这些词，优先拿它当检索词
@@ -177,7 +188,11 @@ function imaKeywords(text, opts = {}) {
   const ordered = opts.genericOnly ? [...generic, ...tokens] : [...specific, ...tokens, ...generic];
   const out = [];
   for (const w of ordered) {
-    if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
+    if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) {
+      // “度假屋装柜”这种把已选词拼在一起的整串，不再单独占一个检索位
+      const redundant = out.some((x) => w.toLowerCase().includes(x.toLowerCase()));
+      if (!redundant) out.push(w);
+    }
     if (out.length >= (opts.limit || 4)) break;
   }
   // 兜底：过滤太狠时退回原始词表，绝不出现“没关键词、直接不检索”
@@ -315,12 +330,14 @@ async function fetchDocText(mediaId) {
   }
 }
 
-async function fetchImaContexts(text) {
+async function fetchImaContexts(text, bodyText = '') {
   if (!IMA_CID || !IMA_KEY) {
     console.log('未配置 ima（IMA_CLIENT_ID / IMA_API_KEY），跳过资料检索');
     return { docs: [], excerpts: [] };
   }
-  const kws = imaKeywords(text);
+  // 正文/评论能凑出 2 个以上词就用正文，否则才回退到“标题 + 正文”
+  let kws = bodyText.trim() ? imaKeywords(bodyText) : [];
+  if (kws.length < 2) kws = imaKeywords(text);
   if (!kws.length) return { docs: [], excerpts: [] };
 
   const docs = new Map(); // media_id -> title
@@ -364,7 +381,7 @@ async function fetchImaContexts(text) {
   if (kws.length) await runPass(kws);
   // 具体词没拿到正文时，再用通用词兜一轮（至少能拿到文件名）
   if (!excerpts.length) {
-    const genericKws = imaKeywords(text, { genericOnly: true, limit: 3 });
+    const genericKws = imaKeywords(bodyText.trim() ? bodyText : text, { genericOnly: true, limit: 3 });
     const extra = genericKws.filter((k) => !kws.some((x) => x.toLowerCase() === k.toLowerCase()));
     if (extra.length) await runPass(extra);
   }
@@ -462,7 +479,7 @@ try {
   // 先查 ima 知识库（优先正文片段，其次文件名），把证据带进上下文，再让模型作答
   let ima = { docs: [], excerpts: [] };
   try {
-    ima = await fetchImaContexts(imaText);
+    ima = await fetchImaContexts(imaText, imaBodyText);
   } catch (e) {
     console.log(`ima 检索异常，按无资料作答：${e.message}`);
   }
