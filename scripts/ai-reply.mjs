@@ -135,20 +135,27 @@ const IMA_DOMAIN = [
   '吊装', '堆放', '坡度', '拼缝', 'spline', '度假屋', 'ADU', 'Granny Flat',
 ];
 
-function imaKeywords(text) {
+// 通用词：这个库里几乎每份资料都带，区分度太低，只在该题没有具体词时才用
+const IMA_GENERIC = new Set(['sip', 'sips', 'lgsf', 'eps', 'osb', '板', '模块', '房屋', '建筑', '结构']);
+
+function imaKeywords(text, opts = {}) {
   const src = String(text || '')
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/[（(][^）)]{0,24}(测试|请忽略|联调|验证|连通性)[^）)]{0,24}[）)]/g, ' ');
   const lower = src.toLowerCase();
   const hits = IMA_DOMAIN.filter((d) => lower.includes(d.toLowerCase()));
+  const specific = hits.filter((h) => !IMA_GENERIC.has(h.toLowerCase()));
+  const generic = hits.filter((h) => IMA_GENERIC.has(h.toLowerCase()));
   const tokens = src
     .split(/[^0-9A-Za-z\u4e00-\u9fa5]+/)
     .map((s) => s.trim())
     .filter((s) => s.length >= 2 && !IMA_STOP.has(s.toLowerCase()));
+  // 具体词优先（拼缝、防水、装柜…），通用词垫底
+  const ordered = opts.genericOnly ? [...generic, ...tokens] : [...specific, ...tokens, ...generic];
   const out = [];
-  for (const w of [...hits, ...tokens]) {
+  for (const w of ordered) {
     if (!out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
-    if (out.length >= 3) break;
+    if (out.length >= (opts.limit || 4)) break;
   }
   return out;
 }
@@ -200,27 +207,47 @@ async function fetchImaContexts(text) {
   const docs = new Map(); // media_id -> title
   const excerpts = []; // { title, text }
   const seenText = new Set();
+  let shapeLogged = false;
 
-  for (const kw of kws) {
-    // 文档检索：返回里带 highlight_content（命中正文片段），标题只是兜底
-    try {
-      const data = await imaPost('search_knowledge', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
-      const items = listOf(data);
-      for (const it of items) {
-        const title = String(it.title || '').trim();
-        if (!title || it.media_type === 99) continue; // 99 = 文件夹
-        if (!docs.has(it.media_id)) docs.set(it.media_id, title);
-        const t = pickText(it);
-        if (t && !seenText.has(t)) {
-          seenText.add(t);
-          excerpts.push({ title, text: t.slice(0, 700) });
+  async function runPass(passKws) {
+    for (const kw of passKws) {
+      // 文档检索：返回里带 highlight_content（命中正文片段），标题只是兜底
+      try {
+        const data = await imaPost('search_knowledge', { knowledge_base_id: IMA_KB, query: kw, cursor: '' });
+        const items = listOf(data);
+        for (const it of items) {
+          const title = String(it.title || '').trim();
+          if (!title || it.media_type === 99) continue; // 99 = 文件夹
+          if (!docs.has(it.media_id)) docs.set(it.media_id, title);
+          const t = pickText(it);
+          if (!t && !shapeLogged) {
+            // 只记录字段形态，不打印资料内容（仓库是公开的）
+            const h = it.highlight_content;
+            console.log(
+              `ima highlight 形态：type=${typeof h} len=${
+                typeof h === 'string' ? h.length : Array.isArray(h) ? h.length : 'n/a'
+              }`,
+            );
+            shapeLogged = true;
+          }
+          if (t && !seenText.has(t)) {
+            seenText.add(t);
+            excerpts.push({ title, text: t.slice(0, 700) });
+          }
         }
+      } catch (e) {
+        console.log(`ima 检索「${kw}」失败：${e.message}`);
       }
-    } catch (e) {
-      console.log(`ima 检索「${kw}」失败：${e.message}`);
+      if (excerpts.length >= 4) break;
     }
+  }
 
-    if (docs.size >= 8 && excerpts.length >= 4) break;
+  if (kws.length) await runPass(kws);
+  // 具体词没拿到正文时，再用通用词兜一轮（至少能拿到文件名）
+  if (!excerpts.length) {
+    const genericKws = imaKeywords(text, { genericOnly: true, limit: 3 });
+    const extra = genericKws.filter((k) => !kws.some((x) => x.toLowerCase() === k.toLowerCase()));
+    if (extra.length) await runPass(extra);
   }
 
   const docTitles = [...docs.values()].slice(0, 8);
