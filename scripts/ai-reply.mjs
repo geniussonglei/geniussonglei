@@ -56,11 +56,13 @@ function buildProviders() {
   } else {
     console.log('未配置备用接口（AI_BASE_URL_2 / AI_API_KEY_2），只走主接口');
   }
-  // 主备顺序可配：AI_PROVIDER_ORDER=2,1 表示先走备用接口（境外 runner 访问方舟不稳时用）
+  // 主备顺序可配：AI_PROVIDER_ORDER=2,1 或 secondary,primary 表示先走备用接口
+  const alias = { '1': 'primary', '2': 'secondary' };
   const order = (process.env.AI_PROVIDER_ORDER || '')
     .split(',')
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((n) => alias[n] || n);
   if (order.length) {
     const picked = order.map((n) => list.find((p) => p.name === n)).filter(Boolean);
     const rest = list.filter((p) => !picked.includes(p));
@@ -140,6 +142,7 @@ const IMA_STOP = new Set([
   // 测试/流程类噪声词：常出现在标题里，但不代表问题主题
   '测试', '请忽略', '忽略', '联调', '验证', '连通性', '探针', 'probe', 'pro',
   'ask', 'issue', '问题', '咨询', '请问', '一下', '你们', '我们',
+  '方舟', '链路', '复测', 'ark', 'deepseek', 'api',
 ]);
 
 // 业务词典：提问里命中这些词，优先拿它当检索词
@@ -213,7 +216,28 @@ function listOf(data) {
 }
 
 // 取原文：get_media_info 拿签名 URL → 下载 → 抽纯文本
-// 支持：PDF（pdftotext）、docx/pptx/xlsx（解压取 XML 文字）、纯文本；其它格式返回空
+// 支持：PDF（pdftotext，缺了就当场装 poppler-utils）、docx/pptx/xlsx（解压取 XML 文字）、纯文本
+let pdfToolReady = null;
+async function ensurePdftotext() {
+  if (pdfToolReady !== null) return pdfToolReady;
+  try {
+    await run('pdftotext', ['-v']);
+    pdfToolReady = true;
+  } catch {
+    try {
+      // GitHub runner 上有免密 sudo；装一次约 20–30 秒，只在本轮真遇到 PDF 时才装
+      await run('sudo', ['-n', 'apt-get', 'install', '-y', '-qq', 'poppler-utils'], { timeout: 120000 });
+      await run('pdftotext', ['-v']);
+      pdfToolReady = true;
+      console.log('已临时安装 poppler-utils');
+    } catch (e) {
+      pdfToolReady = false;
+      console.log(`poppler-utils 装不上，跳过 PDF：${e.message.split('\n')[0]}`);
+    }
+  }
+  return pdfToolReady;
+}
+
 async function fetchDocText(mediaId) {
   const info = await imaPost('get_media_info', { media_id: mediaId });
   const urlInfo = info?.url_info || info?.media_info?.url_info || {};
@@ -236,6 +260,7 @@ async function fetchDocText(mediaId) {
   try {
     // PDF：%PDF
     if (buf.subarray(0, 4).toString('latin1') === '%PDF') {
+      if (!(await ensurePdftotext())) return '';
       fs.writeFileSync(tmp, buf);
       try {
         const { stdout } = await run('pdftotext', ['-f', '1', '-l', '8', '-enc', 'UTF-8', tmp, '-'], {
